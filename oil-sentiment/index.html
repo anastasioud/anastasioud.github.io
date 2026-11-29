@@ -25,18 +25,21 @@
   --text:"Libre Franklin","Franklin Gothic Book","Helvetica Neue",Arial,sans-serif;
   /* chart roles (validated pair: teal / wine; context gray) */
   --pos:#018d87; --neg:#922943; --context:#7C8291; --grid:#D6D8D0; --zero:#8A8F9C; --wash:.22;
+  --line:#1D4E99; --band:.10;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#0E1423; --paper-deep:#131A2C; --ink:#E7E9E1; --ink-2:#A7ADBC; --wax:#E2909A; --engrave:#86BDB4; --rule:#2A3248;
     --pos:#25aea7; --neg:#bd404d; --context:#6F7689; --grid:#222A3E; --zero:#5D657A; --wash:.34;
+    --line:#6F9BE0; --band:.16;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --paper:#0E1423; --paper-deep:#131A2C; --ink:#E7E9E1; --ink-2:#A7ADBC; --wax:#E2909A; --engrave:#86BDB4; --rule:#2A3248;
   --pos:#25aea7; --neg:#bd404d; --context:#6F7689; --grid:#222A3E; --zero:#5D657A; --wash:.34;
+  --line:#6F9BE0; --band:.16;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -114,23 +117,29 @@ h3:first-child{margin-top:0}
 .axis text{font-family:var(--text);font-size:12px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
 .gridline{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
 .zeroline{stroke:var(--zero);stroke-width:1;shape-rendering:crispEdges}
-.series-line{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.series-line{fill:none;stroke:var(--line);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.series-line.prelim{stroke-dasharray:4 3;stroke-linecap:butt}
 .series-line.context{stroke:var(--context);stroke-width:2}
-.series-line.accent{stroke:var(--ink);stroke-width:1.6}
+.series-line.accent{stroke:var(--line);stroke-width:1.7}
 .wash-pos{fill:var(--pos);opacity:var(--wash)}
 .wash-neg{fill:var(--neg);opacity:var(--wash)}
-.wash-ink{fill:var(--ink);opacity:.07}
-.prelim-band{fill:var(--ink);opacity:.11}
+.wash-ink{fill:var(--line);opacity:.09}
+
 .prelim-label{font-family:var(--text);font-size:11px;fill:var(--ink-2)}
-.event-band{fill:var(--ink);opacity:.07}
+.event-band{fill:var(--ink);opacity:var(--band)}
+.event-num{font-family:var(--text);font-size:11px;font-weight:600;fill:var(--ink)}
+.event-legend{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8125rem;line-height:1.35;color:var(--ink-2)}
+.event-legend li{display:flex;align-items:center;gap:6px}
+.ev-num{display:inline-grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%;background:color-mix(in srgb,var(--ink) 13%,transparent);color:var(--ink);font-size:.6875rem;font-weight:600}
 .event-label{font-family:var(--text);font-size:11px;fill:var(--ink-2)}
 .crosshair{stroke:var(--ink-2);stroke-width:1;shape-rendering:crispEdges}
-.hover-dot{stroke:var(--paper);stroke-width:2;fill:var(--ink)}
+.hover-dot{stroke:var(--paper);stroke-width:2;fill:var(--line)}
 .hover-dot.context{fill:var(--context)}
 .end-label{font-family:var(--text);font-size:12px;fill:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;padding:0;margin:0 0 8px;font-size:.875rem;color:var(--ink-2)}
 .legend li{display:flex;align-items:center;gap:8px}
-.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink)}
+.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--line)}
+.key.dashed{border-top-style:dashed}
 .key.context{border-color:var(--context)}
 .key.swatch{width:12px;height:12px;border:0;border-radius:3px}
 .key.pos{background:color-mix(in srgb,var(--pos) 45%,transparent)}
@@ -142,7 +151,7 @@ h3:first-child{margin-top:0}
 .tt-row{display:flex;align-items:center;gap:8px;margin:2px 0}
 .tt-row .v{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;min-width:52px}
 .tt-row .n{color:var(--ink-2)}
-.tt-key{display:inline-block;width:12px;height:0;border-top:2px solid var(--ink)}
+.tt-key{display:inline-block;width:12px;height:0;border-top:2px solid var(--line)}
 .tt-key.context{border-color:var(--context)}
 .tt-note{margin:6px 0 0;color:var(--ink-2);font-size:.75rem}
 .note{font-size:.875rem;color:var(--ink-2);margin:0;max-width:72ch}
@@ -244,8 +253,10 @@ footer a{color:inherit}
             <li><span class="key"></span>Index</li>
             <li><span class="key swatch pos"></span>Optimism (above zero)</li>
             <li><span class="key swatch neg"></span>Pessimism (below zero)</li>
+            <li id="lg-prelim" hidden><span class="key dashed"></span>Preliminary</li>
           </ul>
           <div class="chart" id="chart-sent" tabindex="0" role="img" aria-label="Line chart of the oil investors' sentiment index"></div>
+          <ol class="event-legend" id="event-legend" hidden></ol>
         </div>
         <div class="chart-card">
           <p class="chart-title">Volatility of oil sentiment</p>
@@ -375,28 +386,29 @@ footer a{color:inherit}
         }
       }
     });
-    // preliminary band
-    if (opt.prelim) {
-      const first = rows.findIndex(r => r.p);
-      if (first >= 0) {
-        const x0 = first > 0 ? (x(first - 1) + x(first)) / 2 : x(first);
-        el("rect", {x: x0, y: m.t, width: Math.max(2, m.l + iw - x0 + 2), height: ih, class: "prelim-band"}, svg);
-        if (opt.prelimLabel && m.l + iw - x0 > 50) txt(svg, m.l + iw - 2, m.t + 12, "Preliminary", "prelim-label", "end");
-      }
-    }
     // events
+    let compact = false;
     if (opt.events) {
       const step = n > 1 ? iw / (n - 1) : iw, ends = [-Infinity, -Infinity, -Infinity];
       const first = rows[0].m, last = rows[n - 1].m;
-      EVENTS.forEach(ev => {
+      compact = iw < 600;
+      EVENTS.forEach((ev, k) => {
         if (ev.end < first || ev.start > last) return;
         const i0 = Math.max(0, rows.findIndex(r => r.m >= ev.start));
-        let i1 = rows.length - 1; for (let k = rows.length - 1; k >= 0; k--) { if (rows[k].m <= ev.end) { i1 = k; break; } }
+        let i1 = rows.length - 1; for (let j = rows.length - 1; j >= 0; j--) { if (rows[j].m <= ev.end) { i1 = j; break; } }
         const xa = Math.max(m.l, x(i0) - step / 2), xb = Math.min(m.l + iw, x(i1) + step / 2);
-        el("rect", {x: xa, y: m.t, width: Math.max(1.5, xb - xa), height: ih, class: "event-band"}, svg);
+        el("rect", {x: xa, y: m.t, width: Math.max(2, xb - xa), height: ih, class: "event-band"}, svg);
+        if (compact) {
+          // small screens: the event number over the band, names in the legend below the chart
+          const cx = (xa + xb) / 2, t = txt(svg, cx, m.t - 6, String(k + 1), "event-num", "middle");
+          const row = [0, 1, 2].find(r => cx - 5 >= ends[r] + 3);
+          if (row === undefined) { t.remove(); return; }
+          t.setAttribute("y", m.t - 6 - row * 13); ends[row] = cx + 5;
+          return;
+        }
         const t = txt(svg, xa, m.t - 6, ev.label, "event-label", "start");
         const w = t.getComputedTextLength ? t.getComputedTextLength() : ev.label.length * 6;
-        const row = [0, 1, 2].find(k => xa >= ends[k] + 6 && xa + w <= m.l + iw + m.r);
+        const row = [0, 1, 2].find(r => xa >= ends[r] + 6 && xa + w <= m.l + iw + m.r);
         if (row === undefined) { t.remove(); return; }
         t.setAttribute("y", m.t - 6 - row * 13); ends[row] = xa + w;
       });
@@ -418,11 +430,13 @@ footer a{color:inherit}
       el("path", {d: `M${x(0).toFixed(2)},${y(Math.max(lo, 0))} L${pts.join(" L")} L${x(n - 1).toFixed(2)},${y(Math.max(lo, 0))} Z`, class: "wash-ink"}, svg);
     }
     // lines (context first so the accent sits on top)
+    const fp = opt.prelim ? rows.findIndex(r => r.p) : -1;
     opt.lines.slice().sort((a, b) => (a.cls === "context" ? -1 : 1) - (b.cls === "context" ? -1 : 1)).forEach(L => {
-      const segs = []; let cur = [];
-      rows.forEach((r, i) => { if (r[L.key] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(`${x(i).toFixed(2)},${y(r[L.key]).toFixed(2)}`); });
-      if (cur.length) segs.push(cur);
-      segs.forEach(s => el("path", {d: "M" + s.join(" L"), class: "series-line " + (L.cls || "")}, svg));
+      const pt = i => `${x(i).toFixed(2)},${y(rows[i][L.key]).toFixed(2)}`;
+      const idx = rows.map((r, i) => i).filter(i => rows[i][L.key] != null);
+      const solid = fp < 0 ? idx : idx.filter(i => i < fp), dashed = fp < 0 ? [] : idx.filter(i => i >= fp - 1 && i >= 0);
+      if (solid.length > 1) el("path", {d: "M" + solid.map(pt).join(" L"), class: "series-line " + (L.cls || "")}, svg);
+      if (dashed.length > 1) el("path", {d: "M" + dashed.map(pt).join(" L"), class: "series-line prelim " + (L.cls || "")}, svg);
     });
     // end labels (direct labels, two series)
     if (opt.endLabels) {
@@ -440,7 +454,7 @@ footer a{color:inherit}
     const cross = el("line", {x1: 0, x2: 0, y1: m.t, y2: m.t + ih, class: "crosshair", visibility: "hidden"}, svg);
     const dots = opt.lines.map(L => el("circle", {r: 4.5, class: "hover-dot" + (L.cls === "context" ? " context" : ""), visibility: "hidden"}, svg));
     const hit = el("rect", {x: m.l, y: 0, width: iw, height: H, fill: "transparent"}, svg);
-    const chart = {host, rows, opt, x, y, m, iw, ih, cross, dots, n};
+    const chart = {host, rows, opt, x, y, m, iw, ih, cross, dots, n, compact};
     const idxAt = clientX => { const b = svg.getBoundingClientRect(); const px = (clientX - b.left) * (W / b.width); return Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / iw) * (n - 1)))); };
     hit.addEventListener("pointermove", e => setHover(rows[idxAt(e.clientX)].m, chart));
     hit.addEventListener("pointerdown", e => setHover(rows[idxAt(e.clientX)].m, chart));
@@ -504,19 +518,26 @@ footer a{color:inherit}
     charts.length = 0;
     const s = DATA.series.filter(r => r[0] >= rangeStart(DATA.series));
     const rows = s.map(r => ({m: r[0], v: r[1], vol: r[2], p: !!r[3]}));
-    const c1 = drawChart($("#chart-sent"), rows, {height: 300, lines: [{key: "v"}], diverging: true, zeroLine: true, symmetric: true, prelim: true, prelimLabel: true, events: true, group: "main",
-      tip: r => [[fmtSigned(r.v), "sentiment", ""], [fmt(r.vol), "volatility", "context"]]});
+    const c1 = drawChart($("#chart-sent"), rows, {height: 300, lines: [{key: "v"}], diverging: true, zeroLine: true, symmetric: true, prelim: true, events: true, group: "main",
+      tip: r => [[fmtSigned(r.v), "sentiment", ""], [fmt(r.vol), "volatility", ""]]});
     const c2 = drawChart($("#chart-vol"), rows, {height: 190, lines: [{key: "vol"}], inkWash: true, zeroBase: true, prelim: true, group: "main",
-      tip: r => [[fmtSigned(r.v), "sentiment", ""], [fmt(r.vol), "volatility", "context"]]});
+      tip: r => [[fmtSigned(r.v), "sentiment", ""], [fmt(r.vol), "volatility", ""]]});
     charts.push(c1, c2);
+    $("#lg-prelim").hidden = !rows.some(r => r.p);
+    const evl = $("#event-legend"); evl.hidden = !c1.compact;
+    if (c1.compact) {
+      evl.textContent = "";
+      const first = rows[0].m, last = rows[rows.length - 1].m;
+      EVENTS.forEach((ev, k) => {
+        if (ev.end < first || ev.start > last) return;
+        const li = document.createElement("li"), num = document.createElement("span");
+        num.className = "ev-num"; num.textContent = String(k + 1);
+        const y0 = ev.start.slice(0, 4), y1 = ev.end.slice(0, 4);
+        li.append(num, document.createTextNode(`${ev.label}, ${y0 === y1 ? y0 : y0 + "–" + y1.slice(2)}`));
+        evl.appendChild(li);
+      });
+    }
     if (HOVER) setHover(null);
-  }
-
-  function eventsNote() {
-    const fromPaper = EVENTS.filter(e => e.label !== "Ukraine").map(e => e.long);
-    const list = fromPaper.length > 1 ? fromPaper.slice(0, -1).join("; ") + "; and " + fromPaper[fromPaper.length - 1] : fromPaper.join("");
-    const ukr = EVENTS.some(e => e.label === "Ukraine") ? " The thin band marks Russia's invasion of Ukraine (February 2022)." : "";
-    return `Shaded periods mark the major events highlighted in Figure 3 of the article: ${list}.${ukr}`;
   }
 
   function fillKpis() {
@@ -536,9 +557,8 @@ footer a{color:inherit}
     $("#k-updated").textContent = "Updated " + up.getUTCDate() + " " + MONTHS_LONG[up.getUTCMonth()] + " " + up.getUTCFullYear();
     $("#foot-updated").textContent = `Release ${mLabel(last[0])}, updated ${meta.updated}. Updated automatically every month.`;
     const pre = S.filter(r => r[3]);
-    $("#prelim-note").textContent = pre.length
-      ? `${eventsNote()} The darker band at the end (${pre.length === 1 ? mLabel(pre[0][0]) : mLabel(pre[0][0]) + " to " + mLabel(pre[pre.length - 1][0])}) marks preliminary values, which use EIA estimates of OPEC production and will be revised when final data are published.`
-      : eventsNote();
+    $("#prelim-note").textContent = "Shaded periods: major oil-market events marked in Figure 3 of the article, plus Russia's invasion of Ukraine (2022)."
+      + (pre.length ? ` Dashed line: preliminary values for ${pre.length === 1 ? mLabel(pre[0][0]) : mLabel(pre[0][0]) + " to " + mLabel(pre[pre.length - 1][0])}, based on EIA estimates of OPEC production and revised when final data are published.` : "");
     // table view (newest first)
     const tb = $("#data-table tbody"); tb.textContent = "";
     S.slice().reverse().forEach(r => {

@@ -394,12 +394,12 @@ def write_png(path: Path, idx: pd.DataFrame, meta: dict):
     ax.set_ylim(-a, a)
     ax.fill_between(t, v, 0, where=v >= 0, interpolate=True, color=pos, alpha=0.25, linewidth=0)
     ax.fill_between(t, v, 0, where=v < 0, interpolate=True, color=neg, alpha=0.25, linewidth=0)
-    pre = idx.index[idx["preliminary"].to_numpy(bool)]
-    if len(pre):
-        x0 = pre[0].to_timestamp(how="start")
-        ax.axvspan(x0, t[-1] + pd.Timedelta(days=20), color=ink, alpha=0.06, linewidth=0)
-        ax.text(t[-1] + pd.Timedelta(days=20), a * 0.93, "Preliminary", ha="right", va="top", fontsize=9, color=ink2)
-    ax.plot(t, v, color=ink, linewidth=1.3, solid_joinstyle="round")
+    navy = "#1D4E99"
+    pmask = idx["preliminary"].to_numpy(bool)
+    k = int(np.argmax(pmask)) if pmask.any() else len(v)      # first preliminary month
+    ax.plot(t[:k], v[:k], color=navy, linewidth=1.4, solid_joinstyle="round")
+    if k < len(v):                                              # preliminary months: dashed
+        ax.plot(t[max(k - 1, 0):], v[max(k - 1, 0):], color=navy, linewidth=1.4, linestyle=(0, (3, 2)))
     ax.axhline(0, color="#8A8F9C", linewidth=0.9)
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
@@ -429,9 +429,12 @@ def write_png(path: Path, idx: pd.DataFrame, meta: dict):
     ax.set_xlim(t[0] - pd.Timedelta(days=30), t[-1] + pd.Timedelta(days=30))
     last = idx.index[-1]
     fig.text(0.065, 0.92, "Oil Investors' Sentiment Index", fontsize=24, color=ink, weight="bold")
-    fig.text(0.065, 0.865, f"Brent return not explained by fundamentals, percentage points, monthly, "
-             f"{idx.index[0].strftime('%b %Y')} to {last.strftime('%b %Y')}. Latest: {v[-1]:+.1f}",
-             fontsize=12.5, color=ink2)
+    sub = fig.text(0.065, 0.865, f"Brent return not explained by fundamentals, percentage points, "
+                   f"{idx.index[0].strftime('%b %Y')} to {last.strftime('%b %Y')}. Latest: {v[-1]:+.1f}"
+                   + (" (preliminary, dashed)" if pmask[-1] else ""), fontsize=12.5, color=ink2)
+    fig.canvas.draw()
+    while sub.get_window_extent(fig.canvas.get_renderer()).x1 > fig.bbox.width * 0.97 and sub.get_fontsize() > 9:
+        sub.set_fontsize(sub.get_fontsize() - 0.5)
     fig.text(0.065, 0.045, "Anastasiou, Ftiti, Louhichi, Rizos and Stratopoulou (2025), Energy Economics 142, 108097. "
              f"Updated {meta['updated']}.  anastasioud.github.io/oil-sentiment", fontsize=10, color=ink2)
     fig.savefig(path, facecolor=paper)
