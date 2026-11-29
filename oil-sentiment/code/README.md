@@ -6,6 +6,9 @@ regression and the GARCH(1,1) volatility model on the full sample (1998m3 to the
 month with complete data), runs validation checks and only then writes the files in
 `../data/`. If a check fails it exits with an error and writes nothing.
 
+Each release also writes a short monthly note (`../data/notes.json`, `../data/notes.md`) built only from
+the new data and the article's published estimates.
+
 The GitHub Actions workflow `.github/workflows/oil-sentiment-update.yml` runs it on the
 20th of every month (and again on the 28th, publishing only if a newer month became
 available) and commits the new release. A failed run opens an issue in the repository.

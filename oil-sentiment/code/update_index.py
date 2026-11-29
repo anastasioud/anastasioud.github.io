@@ -274,6 +274,159 @@ EVENTS = [
     {"start": "2022-02", "end": "2022-02", "label": "Ukraine", "long": "Russia's invasion of Ukraine"},
 ]
 
+
+# --------------------------------------------------------------------------------------
+# Monthly note: a short commentary written from the latest release (data-driven only)
+# --------------------------------------------------------------------------------------
+ORD_WORDS = {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth", 6: "sixth", 7: "seventh",
+             8: "eighth", 9: "ninth", 10: "tenth", 11: "eleventh", 12: "twelfth"}
+
+
+def _ord(n: int) -> str:
+    if n in ORD_WORDS:
+        return ORD_WORDS[n]
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
+def _signed(x: float) -> str:
+    if abs(x) < 0.05:
+        return "0.0"
+    return ("+" if x > 0 else "−") + f"{abs(x):.1f}"
+
+
+def _span(a: pd.Period, b: pd.Period) -> str:
+    if a == b:
+        return a.strftime("%B")
+    if a.year == b.year:
+        return f"{a.strftime('%B')}–{b.strftime('%B')}"
+    return f"{a.strftime('%B %Y')}–{b.strftime('%B %Y')}"
+
+
+def make_note(idx: pd.DataFrame) -> dict:
+    s = idx["oil_sentiment"]
+    vol = idx["oil_sentiment_volatility"]
+    pre = idx["preliminary"].astype(bool)
+    L, P = idx.index[-1], idx.index[-2]
+    v, vp = float(s.iloc[-1]), float(s.iloc[-2])
+    d = v - vp
+    first = idx.index[0]
+    since = str(first.year)
+    rank_hi = int((s > v).sum()) + 1            # 1 = highest
+    rank_lo = int((s < v).sum()) + 1            # 1 = lowest
+    prev_hi = int((s > vp).sum()) + 1
+    prev_lo = int((s < vp).sum()) + 1
+    pct = round(100 * float((s.iloc[:-1] < v).mean()))
+    month, pmonth = L.strftime("%B %Y"), P.strftime("%B")
+    parts = []
+
+    # 1) headline move
+    def extreme(rh, rl):
+        if rh <= 10:
+            return "highest" if rh == 1 else f"{_ord(rh)}-highest"
+        if rl <= 10:
+            return "lowest" if rl == 1 else f"{_ord(rl)}-lowest"
+        return ""
+    cur_ext = extreme(rank_hi, rank_lo)
+    prev_ext = extreme(prev_hi, prev_lo) if min(prev_hi, prev_lo) <= 5 else ""
+    cur_tag = f", the {cur_ext} reading since {since}," if cur_ext else ""
+    if prev_ext:
+        prev_tag = f", itself the {prev_ext}" if cur_ext else f", which was the {prev_ext} reading since {since}"
+    else:
+        prev_tag = ""
+    if v > 0 >= vp:
+        head = f"Oil sentiment turned positive at {_signed(v)}{cur_tag or ','} from {_signed(vp)} in {pmonth}{prev_tag}"
+    elif v < 0 <= vp:
+        head = f"Oil sentiment turned negative at {_signed(v)}{cur_tag or ','} from {_signed(vp)} in {pmonth}{prev_tag}"
+    elif abs(d) < 3:
+        head = f"Oil sentiment was broadly stable at {_signed(v)}{cur_tag.rstrip(',')} ({_signed(vp)} in {pmonth}{prev_tag})"
+    else:
+        if v > 0:
+            verb = "jumped" if d >= 10 else "rose" if d > 0 else "cooled" if d <= -10 else "eased"
+        else:
+            verb = "recovered" if d >= 10 else "improved" if d > 0 else "slumped" if d <= -10 else "fell"
+        head = f"Oil sentiment {verb} to {_signed(v)}{cur_tag} from {_signed(vp)} in {pmonth}{prev_tag}"
+    # streak of the same sign
+    sign = np.sign(s.to_numpy())
+    k = 1
+    while k < len(sign) and sign[-1 - k] == sign[-1] != 0:
+        k += 1
+    if sign[-1] != 0 and k >= 3 and np.sign(vp) == sign[-1]:
+        word = "positive" if v > 0 else "negative"
+        head += f", and it has now been {word} for {ORD_WORDS.get(k, str(k))} consecutive months" if k > 12 else \
+                f", and it stayed {word} for a {ORD_WORDS[k]} consecutive month"
+    parts.append(head + ".")
+    if rank_hi > 10 and rank_lo > 10:
+        if pct >= 70:
+            parts.append(f"At this level it is higher than {pct}% of all months since {first.strftime('%B %Y')}.")
+        elif pct <= 30:
+            parts.append(f"At this level it is lower than {100 - pct}% of all months since {first.strftime('%B %Y')}.")
+        elif abs(v) < 2:
+            parts.append("That is close to its long-run average of zero.")
+
+    # 2) volatility
+    w, wp = float(vol.iloc[-1]), float(vol.iloc[-2])
+    med = float(vol.median())
+    dv = w - wp
+    vverb = "jumped" if dv >= 3 else "rose" if dv >= 0.5 else "eased" if dv <= -0.5 else "held"
+    vtxt = f"Volatility {vverb} {'at' if vverb == 'held' else 'to'} {w:.1f}"
+    vrank = int((vol > w).sum()) + 1
+    higher = vol[(vol > w) & (vol.index < L)]
+    quals = []
+    if len(higher) and (L - higher.index[-1]).n > 12:
+        quals.append(f"its highest since {higher.index[-1].strftime('%B %Y')}")
+    if vrank <= 10:
+        quals.append("the highest on record" if vrank == 1 else f"the {_ord(vrank)}-highest on record")
+    if not quals:
+        if w >= 1.5 * med:
+            quals.append(f"well above its long-run median of {med:.1f}")
+        elif w <= 0.85 * med:
+            quals.append(f"below its long-run median of {med:.1f}")
+        else:
+            quals.append(f"close to its long-run median of {med:.1f}")
+    vtxt += ", " + " and ".join(quals)
+    high_vol = w >= 1.5 * med
+    if high_vol:
+        vtxt += ": the oil market is optimistic but nervous" if v > 0 else ": pessimism comes with unusual nervousness"
+    elif w <= 0.85 * med:
+        vtxt += ": market conditions are calm"
+    parts.append(vtxt + ".")
+
+    # 3) what the article's estimates imply (average historical responses, not a forecast)
+    if v > 0:
+        link = "In our Energy Economics estimates, positive sentiment shocks lift EU headline inflation over the following twelve months"
+        if vp < 0:
+            link += ", and the pass-through is strongest when, as now, they follow a low-sentiment period"
+    else:
+        link = ("In our Energy Economics estimates, oil sentiment and EU headline inflation move together over the "
+                "following twelve months, so readings below zero lean against inflation")
+    parts.append(link + ".")
+    if high_vol:
+        parts.append("Volatility spikes, by contrast, tend to weigh on inflation five to eight months later, "
+                     "so the two forces now pull in opposite directions." if v > 0 else
+                     "Volatility spikes also tend to weigh on inflation five to eight months later, "
+                     "so both point to softer price pressure.")
+
+    # 4) data caveat
+    if pre.iloc[-1]:
+        pm = idx.index[pre.to_numpy()]
+        parts.append(f"The {_span(pm[0], pm[-1])} readings are preliminary and will be revised as EIA finalises OPEC production data.")
+    return {"month": str(L), "title": month, "text": " ".join(parts)}
+
+
+def update_notes(data_dir: Path, note: dict, updated: str):
+    """Keep every monthly note: notes.json (one per month) and notes.md (newest first)."""
+    path = data_dir / "notes.json"
+    notes = json.loads(path.read_text()) if path.exists() else []
+    notes = [n for n in notes if n["month"] != note["month"]] + [dict(note, updated=updated)]
+    notes.sort(key=lambda n: n["month"], reverse=True)
+    path.write_text(json.dumps(notes, indent=1, ensure_ascii=False))
+    md = ["# Oil Investors' Sentiment Index: monthly notes", "",
+          "Written automatically from each monthly release. Source: https://anastasioud.github.io/oil-sentiment/", ""]
+    for n in notes:
+        md += [f"## {n['title']}", "", n["text"], ""]
+    (data_dir / "notes.md").write_text("\n".join(md), encoding="utf-8")
+
 REGRESSOR_NAMES = {
     "Constant": "Constant", "L.d_OIL_PRICE": "Brent, lag", "L.d_SHIPPING": "Shipping activity, lag",
     "d_INVENTORIES": "U.S. inventories, same month", "L.d_INVENTORIES": "U.S. inventories, lag",
@@ -584,6 +737,7 @@ def main():
         "method_text": method_text,
         "notes": notes,
         "events": EVENTS,
+        "note": make_note(idx),
         "citation": ("Anastasiou, D., Ftiti, Z., Louhichi, W., Rizos, A., & Stratopoulou, A. (2025). The influence of oil "
                      "investors' sentiment on inflation dynamics and uncertainty. Energy Economics, 142, 108097."),
         "doi": "https://doi.org/10.1016/j.eneco.2024.108097",
@@ -594,6 +748,7 @@ def main():
                     int(bool(r["preliminary"]))] for m, r in idx.iterrows()],
     }
     (data_dir / "oil_sentiment_index.json").write_text(json.dumps(js, separators=(",", ":")))
+    update_notes(data_dir, meta["note"], updated)
     write_excel(data_dir / "oil_sentiment_index.xlsx", idx, None, meta, coefs)
     write_png(data_dir / "oil_sentiment_index.png", idx, meta)
     print(f"written: vintage {end}, {len(idx)} months, corr with published = {log.get('corr_with_published')}")

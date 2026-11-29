@@ -1,0 +1,7 @@
+# Oil Investors' Sentiment Index: monthly notes
+
+Written automatically from each monthly release. Source: https://anastasioud.github.io/oil-sentiment/
+
+## October 2026
+
+Oil sentiment cooled to +6.6 from +28.7 in September, which was the third-highest reading since 1998, and it stayed positive for a fourth consecutive month. At this level it is higher than 79% of all months since March 1998. Volatility jumped to 16.4, its highest since July 2020 and the seventh-highest on record: the oil market is optimistic but nervous. In our Energy Economics estimates, positive sentiment shocks lift EU headline inflation over the following twelve months. Volatility spikes, by contrast, tend to weigh on inflation five to eight months later, so the two forces now pull in opposite directions. The August–October readings are preliminary and will be revised as EIA finalises OPEC production data.

@@ -80,6 +80,13 @@ h1{font-family:var(--display);font-weight:500;font-size:clamp(2.5rem,6vw,4.75rem
 .kpi-value.small{font-size:clamp(1.125rem,1.8vw,1.375rem);line-height:1.25;font-weight:500}
 .kpi-sub{font-size:.875rem;color:var(--ink-2);margin:8px 0 0;line-height:1.4}
 .downloads{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:26px 0 0}
+.monthly-note{margin:28px 0 0;padding:18px 22px;border-left:3px solid var(--wax);background:var(--paper-deep);border-radius:0 8px 8px 0;max-width:78ch}
+.mn-head{font-family:var(--display);font-size:1.375rem;line-height:1.2;margin:0 0 8px}
+.mn-head span{font-style:italic;color:var(--wax)}
+.mn-text{margin:0;font-size:1rem;line-height:1.65;color:var(--ink)}
+.mn-meta{margin:10px 0 0;font-size:.8125rem;color:var(--ink-2)}
+.mn-meta a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.mn-meta a:hover{color:var(--wax);text-decoration-color:var(--wax)}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;font-size:.9375rem;color:var(--ink);background:transparent;transition:border-color .2s,color .2s,background .2s}
 .btn:hover{border-color:var(--wax);color:var(--wax)}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -222,6 +229,11 @@ footer a{color:inherit}
         <div class="kpi"><p class="kpi-label">Higher than</p><p class="kpi-value" id="k-rank">–</p><p class="kpi-sub" id="k-rank-sub">&nbsp;</p></div>
         <div class="kpi"><p class="kpi-label">Sentiment volatility</p><p class="kpi-value" id="k-vol">–</p><p class="kpi-sub" id="k-vol-sub">&nbsp;</p></div>
         <div class="kpi"><p class="kpi-label">Data through</p><p class="kpi-value small" id="k-through">–</p><p class="kpi-sub" id="k-updated">&nbsp;</p></div>
+      </div>
+      <div class="monthly-note" id="monthly-note" hidden>
+        <p class="mn-head">Monthly note <span id="mn-month"></span></p>
+        <p class="mn-text" id="mn-text"></p>
+        <p class="mn-meta">Updated automatically with each monthly release · <a href="https://github.com/anastasioud/anastasioud.github.io/blob/main/oil-sentiment/data/notes.md">earlier notes</a></p>
       </div>
       <ul class="downloads">
         <li><a class="btn primary" href="data/oil_sentiment_index.xlsx" download>Download Excel <small>.xlsx</small></a></li>
@@ -542,6 +554,11 @@ footer a{color:inherit}
 
   function fillKpis() {
     const S = DATA.series, last = S[S.length - 1], prev = S[S.length - 2], meta = DATA.meta;
+    if (meta.note && meta.note.text) {
+      $("#mn-month").textContent = "· " + meta.note.title;
+      $("#mn-text").textContent = meta.note.text;
+      $("#monthly-note").hidden = false;
+    }
     $("#k-latest-label").textContent = "Latest reading, " + mLabel(last[0], true);
     $("#k-latest").textContent = fmtSigned(last[1]);
     $("#k-latest-sub").textContent = `${fmtSigned(last[1] - prev[1])} vs ${mLabel(prev[0])}` + (last[3] ? " · preliminary" : "");
