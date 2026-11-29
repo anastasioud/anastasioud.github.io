@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oil Investors' Sentiment Index | Dimitris I. Anastasiou</title>
+<meta name="description" content="Monthly index of oil investors' sentiment: the part of Brent crude price changes that oil-market fundamentals do not explain. Updated every month, with free Excel and CSV downloads.">
+<meta name="author" content="Dimitris I. Anastasiou">
+<meta property="og:title" content="Oil Investors' Sentiment Index">
+<meta property="og:description" content="The part of monthly Brent price changes that fundamentals do not explain. Updated every month; free Excel and CSV downloads.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anastasioud.github.io/oil-sentiment/">
+<meta property="og:image" content="https://anastasioud.github.io/oil-sentiment/data/oil_sentiment_index.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://anastasioud.github.io/oil-sentiment/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231A2238'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23C9A1A8' stroke-width='1.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Didot,Bodoni 72,Georgia,serif' font-size='22' fill='%23F1F2EE'%3EDA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Libre+Franklin:ital,wght@0,300..700;1,400&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Oil Investors' Sentiment Index","description":"Monthly index of oil investors' sentiment: the residual of a regression of the monthly percentage change in the Brent crude oil price on oil-market fundamentals, with its GARCH(1,1) volatility. Updated monthly.","url":"https://anastasioud.github.io/oil-sentiment/","creator":{"@type":"Person","name":"Dimitris I. Anastasiou","url":"https://anastasioud.github.io/"},"citation":"https://doi.org/10.1016/j.eneco.2024.108097","temporalCoverage":"1998-03/..","isAccessibleForFree":true,"distribution":[{"@type":"DataDownload","encodingFormat":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","contentUrl":"https://anastasioud.github.io/oil-sentiment/data/oil_sentiment_index.xlsx"},{"@type":"DataDownload","encodingFormat":"text/csv","contentUrl":"https://anastasioud.github.io/oil-sentiment/data/oil_sentiment_index.csv"}]}</script>
+<style>
+:root{
+  --paper:#F1F2EE; --paper-deep:#E5E7E0; --ink:#1A2238; --ink-2:#4A5167; --wax:#7A1F2D; --engrave:#2D5A55; --rule:#C8CBC2;
+  --display:"Bodoni Moda","Bodoni 72",Didot,"Times New Roman",serif;
+  --text:"Libre Franklin","Franklin Gothic Book","Helvetica Neue",Arial,sans-serif;
+  /* chart roles (validated pair: teal / wine; context gray) */
+  --pos:#018d87; --neg:#922943; --context:#7C8291; --grid:#D6D8D0; --zero:#8A8F9C; --wash:.22;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0E1423; --paper-deep:#131A2C; --ink:#E7E9E1; --ink-2:#A7ADBC; --wax:#E2909A; --engrave:#86BDB4; --rule:#2A3248;
+    --pos:#25aea7; --neg:#bd404d; --context:#6F7689; --grid:#222A3E; --zero:#5D657A; --wash:.34;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0E1423; --paper-deep:#131A2C; --ink:#E7E9E1; --ink-2:#A7ADBC; --wax:#E2909A; --engrave:#86BDB4; --rule:#2A3248;
+  --pos:#25aea7; --neg:#bd404d; --context:#6F7689; --grid:#222A3E; --zero:#5D657A; --wash:.34;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:1.0625rem;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--wax);outline-offset:3px;border-radius:2px}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--paper);padding:8px 14px;z-index:50}
+.skip:focus{left:16px}
+.site-nav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
+@supports (backdrop-filter: blur(8px)){.site-nav{background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(8px)}}
+.site-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:60px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-family:var(--display);font-size:1.0625rem;white-space:nowrap}
+.brand-seal{width:34px;height:34px;flex:none;border-radius:50%;border:1px solid var(--wax);display:grid;place-items:center;font-size:.75rem;color:var(--wax);letter-spacing:.02em}
+.site-nav nav{min-width:0}
+.nav-links{display:flex;gap:clamp(14px,2vw,26px);list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--ink-2);text-decoration:none;font-size:.875rem;white-space:nowrap;padding:6px 0;display:block}
+.nav-links a:hover{color:var(--wax)}
+
+/* hero */
+.hero{padding:clamp(36px,6vw,76px) 0 clamp(24px,4vw,40px)}
+.kicker{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:var(--wax);margin:0 0 14px}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.5rem,6vw,4.75rem);line-height:.98;letter-spacing:-.012em;margin:0;max-width:16ch}
+.lede{max-width:64ch;color:var(--ink-2);margin:22px 0 0;font-size:1.125rem}
+.lede a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--rule)}
+.lede a:hover{color:var(--wax);text-decoration-color:var(--wax)}
+
+/* KPI row */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:34px 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.kpi{padding:18px 20px 20px 0;min-width:0}
+.kpi + .kpi{padding-left:20px;border-left:1px solid var(--rule)}
+.kpi-label{font-size:.875rem;color:var(--ink-2);margin:0 0 6px;line-height:1.35}
+.kpi-value{font-family:var(--text);font-weight:600;font-size:clamp(2rem,3.4vw,2.75rem);line-height:1;margin:0;color:var(--ink)}
+.kpi-value.small{font-size:clamp(1.125rem,1.8vw,1.375rem);line-height:1.25;font-weight:500}
+.kpi-sub{font-size:.875rem;color:var(--ink-2);margin:8px 0 0;line-height:1.4}
+.downloads{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:26px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;font-size:.9375rem;color:var(--ink);background:transparent;transition:border-color .2s,color .2s,background .2s}
+.btn:hover{border-color:var(--wax);color:var(--wax)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--wax);border-color:var(--wax);color:var(--paper)}
+.btn small{font-size:.75rem;opacity:.75}
+
+/* sections */
+.section{padding:clamp(44px,6vw,84px) 0}
+.section.alt{background:var(--paper-deep)}
+.section > .wrap{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.section-head{position:sticky;top:88px}
+.section-head h2{font-family:var(--display);font-weight:500;font-size:clamp(1.875rem,3.4vw,2.5rem);line-height:1.05;margin:0 0 10px}
+.section-head p{margin:0;color:var(--ink-2);font-size:.9375rem;line-height:1.5}
+.body{min-width:0}
+.prose p{max-width:68ch;margin:0 0 1.05em}
+.prose p:last-child{margin-bottom:0}
+h3{font-family:var(--display);font-weight:500;font-size:1.375rem;line-height:1.2;margin:34px 0 8px}
+h3:first-child{margin-top:0}
+
+/* charts */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.controls-label{font-size:.875rem;color:var(--ink-2);margin-right:4px}
+.chip{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.875rem;cursor:pointer;line-height:1.3}
+.chip:hover{border-color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chart-card{position:relative;margin:0 0 26px}
+.chart-title{font-family:var(--text);font-weight:600;font-size:1rem;margin:0}
+.chart-sub{font-size:.875rem;color:var(--ink-2);margin:2px 0 8px}
+.chart{position:relative;width:100%;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart:focus-visible{outline:2px solid var(--wax);outline-offset:4px}
+.axis text{font-family:var(--text);font-size:12px;fill:var(--ink-2);font-variant-numeric:tabular-nums}
+.gridline{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.zeroline{stroke:var(--zero);stroke-width:1;shape-rendering:crispEdges}
+.series-line{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.series-line.context{stroke:var(--context);stroke-width:2}
+.series-line.accent{stroke:var(--ink);stroke-width:1.6}
+.wash-pos{fill:var(--pos);opacity:var(--wash)}
+.wash-neg{fill:var(--neg);opacity:var(--wash)}
+.wash-ink{fill:var(--ink);opacity:.07}
+.prelim-band{fill:var(--ink);opacity:.06}
+.prelim-label{font-family:var(--text);font-size:11px;fill:var(--ink-2)}
+.event-line{stroke:var(--ink-2);stroke-width:1;opacity:.45;shape-rendering:crispEdges}
+.event-label{font-family:var(--text);font-size:11px;fill:var(--ink-2)}
+.crosshair{stroke:var(--ink-2);stroke-width:1;shape-rendering:crispEdges}
+.hover-dot{stroke:var(--paper);stroke-width:2;fill:var(--ink)}
+.hover-dot.context{fill:var(--context)}
+.end-label{font-family:var(--text);font-size:12px;fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;padding:0;margin:0 0 8px;font-size:.875rem;color:var(--ink-2)}
+.legend li{display:flex;align-items:center;gap:8px}
+.key{display:inline-block;width:18px;height:0;border-top:2px solid var(--ink)}
+.key.context{border-color:var(--context)}
+.key.swatch{width:12px;height:12px;border:0;border-radius:3px}
+.key.pos{background:color-mix(in srgb,var(--pos) 45%,transparent)}
+.key.neg{background:color-mix(in srgb,var(--neg) 45%,transparent)}
+.tooltip{position:absolute;top:0;left:0;z-index:30;pointer-events:none;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;font-size:.8125rem;line-height:1.4;box-shadow:0 10px 24px -14px rgba(0,0,0,.45);min-width:168px;opacity:0;transition:opacity .12s}
+.tooltip.show{opacity:1}
+@media (prefers-reduced-motion: reduce){.tooltip{transition:none}}
+.tt-month{font-weight:600;margin:0 0 6px;color:var(--ink)}
+.tt-row{display:flex;align-items:center;gap:8px;margin:2px 0}
+.tt-row .v{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;min-width:52px}
+.tt-row .n{color:var(--ink-2)}
+.tt-key{display:inline-block;width:12px;height:0;border-top:2px solid var(--ink)}
+.tt-key.context{border-color:var(--context)}
+.tt-note{margin:6px 0 0;color:var(--ink-2);font-size:.75rem}
+.note{font-size:.875rem;color:var(--ink-2);margin:0;max-width:72ch}
+details.table-view{margin:8px 0 0;border-top:1px solid var(--rule);padding-top:12px}
+details.table-view summary{cursor:pointer;font-size:.9375rem;color:var(--ink);width:max-content}
+details.table-view summary:hover{color:var(--wax)}
+.table-scroll{max-height:420px;overflow:auto;margin-top:12px;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.875rem}
+th,td{padding:7px 12px;text-align:right;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--paper);font-weight:600;color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+
+/* method */
+.equation{font-family:var(--display);font-size:clamp(1.0625rem,1.9vw,1.3125rem);line-height:1.6;padding:16px 20px;border:1px solid var(--rule);border-left:3px solid var(--wax);background:var(--paper);margin:8px 0 18px;overflow-x:auto;white-space:nowrap}
+.section.alt .equation{background:var(--paper)}
+.equation i{font-style:italic}
+.op{font-family:var(--text);font-style:normal;font-weight:400;margin:0 .32em}
+.op.sum{margin-right:.05em;font-size:1.05em}
+.hat{position:relative;display:inline-block}
+.hat::before{content:"^";position:absolute;left:52%;transform:translateX(-50%);top:-.5em;font-size:.8em;font-style:normal;font-family:var(--text)}
+.var-table{margin:6px 0 4px}
+.var-table td,.var-table th{text-align:left;white-space:normal;vertical-align:top}
+.var-table td:first-child{font-weight:600;white-space:nowrap}
+.var-table .src{color:var(--ink-2)}
+.list{padding-left:1.1em;margin:0 0 1em;max-width:70ch}
+.list li{margin:0 0 .55em}
+.est-table td:first-child{font-weight:500}
+
+/* replication stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 0 22px}
+.stat{padding:14px 16px 16px 0}
+.stat + .stat{padding-left:16px;border-left:1px solid var(--rule)}
+.stat .kpi-value{font-size:clamp(1.5rem,2.6vw,2rem)}
+
+/* citation */
+.cite-box{position:relative;border:1px solid var(--rule);border-radius:8px;background:var(--paper);padding:16px 84px 16px 18px;margin:0 0 16px}
+.section.alt .cite-box{background:var(--paper)}
+.cite-box p{margin:0;max-width:none}
+.cite-box pre{margin:0;font-size:.8125rem;line-height:1.5;overflow-x:auto;white-space:pre}
+.copy{position:absolute;top:10px;right:10px;font:inherit;font-size:.8125rem;color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:3px 11px;cursor:pointer}
+.copy:hover{color:var(--wax);border-color:var(--wax)}
+.status{font-size:.875rem;color:var(--ink-2)}
+.error{border:1px solid var(--wax);border-radius:8px;padding:14px 16px;color:var(--ink)}
+
+footer{padding:28px 0 40px;font-size:.8125rem;color:var(--ink-2);border-top:1px solid var(--rule)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:inherit}
+
+@media (max-width: 900px){
+  .section > .wrap{grid-template-columns:1fr;gap:22px}
+  .section-head{position:static}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi:nth-child(3){padding-left:0;border-left:0}
+  .kpi:nth-child(n+3){border-top:1px solid var(--rule)}
+}
+@media (max-width: 640px){
+  .brand-name{display:none}
+  .stats{grid-template-columns:1fr}
+  .stat + .stat{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+}
+@media (max-width: 420px){
+  .kpis{grid-template-columns:1fr}
+  .kpi + .kpi{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+}
+@media print{.site-nav,.controls,.downloads,.copy{display:none}.section-head{position:static}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="brand-seal" aria-hidden="true">DA</span><span class="brand-name">Dimitris I. Anastasiou</span></a>
+    <nav aria-label="Page sections">
+      <ul class="nav-links">
+        <li><a href="#index">Index</a></li>
+        <li><a href="#data">Download</a></li>
+        <li><a href="#method">Methodology</a></li>
+        <li><a href="#replication">Replication</a></li>
+        <li><a href="#cite">Citation</a></li>
+        <li><a href="../">Main site</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap">
+      <p class="kicker">Monthly index · updated every month</p>
+      <h1 id="title">Oil Investors' Sentiment Index</h1>
+      <p class="lede">How far oil prices move beyond what fundamentals justify. The index is the part of the monthly change in the Brent crude price that demand, supply and financial factors do not explain, as constructed in <a href="https://doi.org/10.1016/j.eneco.2024.108097">Anastasiou, Ftiti, Louhichi, Rizos and Stratopoulou (2025), <i>Energy Economics</i></a>. Positive values mean prices rose more, or fell less, than fundamentals predicted.</p>
+      <div class="kpis" aria-live="polite">
+        <div class="kpi"><p class="kpi-label" id="k-latest-label">Latest reading</p><p class="kpi-value" id="k-latest">–</p><p class="kpi-sub" id="k-latest-sub">&nbsp;</p></div>
+        <div class="kpi"><p class="kpi-label">Higher than</p><p class="kpi-value" id="k-rank">–</p><p class="kpi-sub" id="k-rank-sub">&nbsp;</p></div>
+        <div class="kpi"><p class="kpi-label">Sentiment volatility</p><p class="kpi-value" id="k-vol">–</p><p class="kpi-sub" id="k-vol-sub">&nbsp;</p></div>
+        <div class="kpi"><p class="kpi-label">Data through</p><p class="kpi-value small" id="k-through">–</p><p class="kpi-sub" id="k-updated">&nbsp;</p></div>
+      </div>
+      <ul class="downloads">
+        <li><a class="btn primary" href="data/oil_sentiment_index.xlsx" download>Download Excel <small>.xlsx</small></a></li>
+        <li><a class="btn" href="data/oil_sentiment_index.csv" download>Download CSV <small>.csv</small></a></li>
+        <li><a class="btn" href="data/oil_sentiment_index.png" download>Chart <small>.png</small></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="index" aria-labelledby="h-index">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-index">The index</h2>
+        <p>Monthly, from March 1998. Hover or use the arrow keys on a chart to read values.</p>
+      </div>
+      <div class="body">
+        <div class="controls" role="group" aria-label="Time range">
+          <span class="controls-label">Range</span>
+          <button type="button" class="chip" data-range="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-range="2008" aria-pressed="false">Since 2008</button>
+          <button type="button" class="chip" data-range="10y" aria-pressed="false">10 years</button>
+          <button type="button" class="chip" data-range="5y" aria-pressed="false">5 years</button>
+        </div>
+        <div class="chart-card">
+          <p class="chart-title">Oil investors' sentiment</p>
+          <p class="chart-sub">Brent return not explained by fundamentals, percentage points</p>
+          <ul class="legend" aria-hidden="true">
+            <li><span class="key"></span>Index</li>
+            <li><span class="key swatch pos"></span>Optimism (above zero)</li>
+            <li><span class="key swatch neg"></span>Pessimism (below zero)</li>
+          </ul>
+          <div class="chart" id="chart-sent" tabindex="0" role="img" aria-label="Line chart of the oil investors' sentiment index"></div>
+        </div>
+        <div class="chart-card">
+          <p class="chart-title">Volatility of oil sentiment</p>
+          <p class="chart-sub">Conditional standard deviation from a GARCH(1,1) model, percentage points</p>
+          <div class="chart" id="chart-vol" tabindex="0" role="img" aria-label="Line chart of the volatility of oil sentiment"></div>
+        </div>
+        <p class="note" id="prelim-note"></p>
+        <details class="table-view">
+          <summary>Show the data as a table</summary>
+          <div class="table-scroll"><table id="data-table"><thead><tr><th scope="col">Month</th><th scope="col">Sentiment</th><th scope="col">Volatility</th><th scope="col">Status</th></tr></thead><tbody></tbody></table></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="data" aria-labelledby="h-data">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-data">Download</h2>
+        <p>Free to use with a citation of the article.</p>
+      </div>
+      <div class="body prose">
+        <ul class="list">
+          <li><a href="data/oil_sentiment_index.xlsx" download><b>Excel workbook</b></a>: the monthly index and its volatility, charts, the current estimates, the series published with the article, and a description of every input.</li>
+          <li><a href="data/oil_sentiment_index.csv" download><b>CSV</b></a>: <code>month, oil_sentiment, oil_sentiment_volatility, preliminary</code>.</li>
+          <li><a href="data/published_2025.csv" download><b>Published series (2025)</b></a>: the index and volatility exactly as used in the article, March 1998 to March 2023.</li>
+          <li><a href="data/inputs_public.csv" download><b>Inputs</b></a>: the monthly inputs from public-domain and open sources. The S&amp;P 500 and the dollar index are licensed market data and are downloaded by the code rather than redistributed.</li>
+          <li><a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/data/vintages"><b>Past vintages</b></a>: every monthly release is archived, so earlier work can be reproduced.</li>
+          <li><a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/code"><b>Code</b></a>: the Python script that downloads the data, estimates the models, runs the checks and writes these files.</li>
+        </ul>
+        <p class="status" id="schedule-note">The update runs automatically around the 20th of every month. It covers the latest month for which every input has been published, and it is published only if all validation checks pass.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="method" aria-labelledby="h-method">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-method">Methodology</h2>
+        <p>Orthogonalisation of the Brent price against oil-market fundamentals.</p>
+      </div>
+      <div class="body prose">
+        <p>Oil prices respond to global demand, to supply and to financial conditions, but also to the mood of market participants. Following Baker and Wurgler (2007), Ling, Ooi and Le (2015) and Anastasiou, Kapopoulos and Zekente (2021), the index removes the part of oil price changes that fundamentals explain and keeps the rest as sentiment. Each month the following equation is estimated by OLS:</p>
+        <div class="equation" role="math" aria-label="Delta oil price at t equals c plus beta times Delta oil price at t minus 1, plus the sum of phi k times Delta x k at t minus 1, plus the sum of gamma j times Delta s j at t, plus theta t">
+          Δ<i>OIL</i><sub><i>t</i></sub><span class="op">=</span><i>c</i><span class="op">+</span><i>β</i> Δ<i>OIL</i><sub><i>t</i>−1</sub><span class="op">+</span><span class="op sum">Σ</span><sub><i>k</i></sub> <i>φ</i><sub><i>k</i></sub> Δ<i>x</i><sub><i>k</i>,<i>t</i>−1</sub><span data-timing="paper"><span class="op">+</span><span class="op sum">Σ</span><sub><i>j</i></sub> <i>γ</i><sub><i>j</i></sub> Δ<i>s</i><sub><i>j</i>,<i>t</i></sub></span><span class="op">+</span><i>θ</i><sub><i>t</i></sub>,
+          &nbsp;&nbsp;&nbsp; <i>OILSENT</i><sub><i>t</i></sub><span class="op">≡</span><i class="hat">θ</i><sub><i>t</i></sub>
+        </div>
+        <p>Δ is the monthly percentage change (the first difference for the shipping index). The fundamentals <i>x</i> enter with a one-month lag, since oil prices react to macroeconomic news with a delay.<span data-timing="paper"> The two supply variables <i>s</i>, U.S. oil inventories and OPEC crude production, enter with their same-month changes.</span><span data-timing="lagged" hidden> This includes U.S. oil inventories and OPEC crude production.</span> The residual <i class="hat">θ</i><sub><i>t</i></sub> is the oil sentiment index. Its volatility is the conditional standard deviation from a GARCH(1,1) model of the index (constant mean, normal errors, presample variance by exponential backcasting with λ = 0.7).</p>
+        <h3>Inputs</h3>
+        <div class="table-scroll" style="max-height:none">
+          <table class="var-table">
+            <thead><tr><th scope="col">Input</th><th scope="col">Measure</th><th scope="col">Source</th></tr></thead>
+            <tbody>
+              <tr><td>Oil price</td><td>Brent spot, US$ per barrel, monthly average</td><td class="src"><a href="https://fred.stlouisfed.org/series/MCOILBRENTEU">EIA via FRED (MCOILBRENTEU)</a></td></tr>
+              <tr data-shipping="igrea"><td>Shipping activity</td><td>Index of global real economic activity built from dry-bulk freight rates (Kilian, 2009)</td><td class="src"><a href="https://fred.stlouisfed.org/series/IGREA">FRED (IGREA)</a></td></tr>
+              <tr data-shipping="bdi_csv" hidden><td>Shipping activity</td><td>Baltic Dry Index, last value of the month</td><td class="src">Baltic Exchange</td></tr>
+              <tr><td>Oil inventories</td><td>U.S. commercial crude oil and petroleum products, end of month, excluding the SPR</td><td class="src"><a href="https://www.eia.gov/outlooks/steo/">EIA Short-Term Energy Outlook (PASC_US)</a></td></tr>
+              <tr><td>OPEC production</td><td>OPEC crude oil production, million barrels per day</td><td class="src"><a href="https://www.eia.gov/outlooks/steo/">EIA Short-Term Energy Outlook (COPR_OPEC)</a></td></tr>
+              <tr><td>Gold</td><td>Gold price, US$ per troy ounce, monthly average</td><td class="src"><a href="https://www.worldbank.org/en/research/commodity-markets">World Bank Pink Sheet</a></td></tr>
+              <tr><td>Equities</td><td>S&amp;P 500 index, last close of the month</td><td class="src">Yahoo Finance (^GSPC)</td></tr>
+              <tr><td>Interest rate</td><td>3-month Treasury bill, secondary market rate</td><td class="src"><a href="https://fred.stlouisfed.org/series/TB3MS">Federal Reserve via FRED (TB3MS)</a></td></tr>
+              <tr><td>U.S. dollar</td><td>ICE U.S. Dollar Index, last close of the month</td><td class="src">Yahoo Finance (DX-Y.NYB)</td></tr>
+              <tr><td>Industrial production</td><td>U.S. industrial production index, seasonally adjusted</td><td class="src"><a href="https://fred.stlouisfed.org/series/INDPRO">Federal Reserve G.17 via FRED (INDPRO)</a></td></tr>
+              <tr><td>Geopolitical risk</td><td>Geopolitical risk index (Caldara and Iacoviello, 2022)</td><td class="src"><a href="https://www.matteoiacoviello.com/gpr.htm">Caldara and Iacoviello</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Updates and revisions</h3>
+        <ul class="list">
+          <li>Both models are re-estimated on the full sample at every update, so earlier values can change slightly from one release to the next. Every release is archived as a vintage.</li>
+          <li>EIA publishes final OPEC production figures with a lag of several months. Until then the latest months use EIA's Short-Term Energy Outlook estimates; they are flagged as preliminary, shaded in the charts and revised as final data arrive. No forecast value is ever used.</li>
+          <li>Each update is published only if every source downloads correctly, the series has no gaps, the GARCH estimates are stationary and the new vintage stays close to the previous one and to the published series.</li>
+        </ul>
+        <h3>Current estimates</h3>
+        <p class="status" id="est-caption">OLS with heteroskedasticity-robust (HC1) standard errors.</p>
+        <div class="table-scroll" style="max-height:none"><table class="est-table" id="est-table"><thead><tr><th scope="col">Regressor</th><th scope="col">Coefficient</th><th scope="col">Robust s.e.</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="replication" aria-labelledby="h-rep">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-rep">Replication</h2>
+        <p>The monthly series against the one published in the article.</p>
+      </div>
+      <div class="body prose">
+        <p>The update rebuilds the index from scratch from public sources.<span data-shipping="igrea"> Three inputs differ from the dataset used in the article: the Baltic Dry Index, which is proprietary, is replaced by Kilian's index of global real economic activity, itself built from dry-bulk shipping rates;</span><span data-shipping="bdi_csv" hidden> Two inputs differ from the dataset used in the article:</span> gold enters as a monthly average rather than a month-end price; and OPEC production follows EIA's current definition of OPEC membership over the whole sample. All other inputs are the same series in their latest vintages.</p>
+        <div class="stats" id="rep-stats">
+          <div class="stat"><p class="kpi-label">Correlation with the published series</p><p class="kpi-value" id="r-corr">–</p><p class="kpi-sub" id="r-span">&nbsp;</p></div>
+          <div class="stat"><p class="kpi-label">Same sign as the published series</p><p class="kpi-value" id="r-sign">–</p><p class="kpi-sub">share of months</p></div>
+          <div class="stat"><p class="kpi-label">Volatility correlation</p><p class="kpi-value" id="r-vcorr">–</p><p class="kpi-sub">GARCH(1,1) series</p></div>
+        </div>
+        <div class="chart-card">
+          <p class="chart-title">Published (2025) and current release</p>
+          <p class="chart-sub">Oil sentiment, percentage points, March 1998 to March 2023</p>
+          <ul class="legend" aria-hidden="true">
+            <li><span class="key"></span>Current release</li>
+            <li><span class="key context"></span>Published in the article</li>
+          </ul>
+          <div class="chart" id="chart-rep" tabindex="0" role="img" aria-label="Line chart comparing the current release with the published series"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cite" aria-labelledby="h-cite">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-cite">Citation</h2>
+        <p>Please cite the article when you use the index.</p>
+      </div>
+      <div class="body">
+        <div class="cite-box"><button class="copy" type="button" data-copy="cite-apa">Copy</button><p id="cite-apa">Anastasiou, D., Ftiti, Z., Louhichi, W., Rizos, A., &amp; Stratopoulou, A. (2025). The influence of oil investors' sentiment on inflation dynamics and uncertainty. <i>Energy Economics</i>, 142, 108097. https://doi.org/10.1016/j.eneco.2024.108097</p></div>
+        <div class="cite-box"><button class="copy" type="button" data-copy="cite-bib">Copy</button><pre id="cite-bib">@article{Anastasiou2025OilSentiment,
+  author  = {Anastasiou, Dimitris and Ftiti, Zied and Louhichi, Wa{\"e}l and Rizos, Anastasios and Stratopoulou, Artemis},
+  title   = {The influence of oil investors' sentiment on inflation dynamics and uncertainty},
+  journal = {Energy Economics},
+  volume  = {142},
+  pages   = {108097},
+  year    = {2025},
+  doi     = {10.1016/j.eneco.2024.108097}
+}</pre></div>
+        <p class="note">Questions or a data request: <a href="mailto:anastasioud@aueb.gr">anastasioud@aueb.gr</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="tooltip" id="tooltip" role="presentation"></div>
+<footer>
+  <div class="wrap">
+    <span>&copy; <span id="yr">2026</span> Dimitris I. Anastasiou · <a href="../">anastasioud.github.io</a></span>
+    <span id="foot-updated">Updated automatically every month.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MONTHS_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const mLabel = (ym, long) => { const [y, m] = ym.split("-").map(Number); return (long ? MONTHS_LONG : MONTHS)[m - 1] + " " + y; };
+  const minus = "−";
+  const fmt = (v, d = 1) => (v < 0 ? minus : "") + Math.abs(v).toFixed(d);
+  const fmtSigned = (v, d = 1) => (v > 0 ? "+" : v < 0 ? minus : "") + Math.abs(v).toFixed(d);
+  const ord = n => { const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("#yr").textContent = new Date().getFullYear();
+
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const el = (name, attrs, parent) => { const n = document.createElementNS(SVGNS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+  const txt = (parent, x, y, s, cls, anchor) => { const t = el("text", {x, y, class: cls || "", "text-anchor": anchor || "start"}, parent); t.textContent = s; return t; };
+
+  function niceTicks(lo, hi, count) {
+    const span = hi - lo, step0 = span / Math.max(1, count);
+    const mag = Math.pow(10, Math.floor(Math.log10(step0))), r = step0 / mag;
+    const step = (r >= 7.5 ? 10 : r >= 3.5 ? 5 : r >= 1.5 ? 2 : 1) * mag;
+    const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10));
+    return t;
+  }
+
+  const EVENTS = [["2008-09", "Lehman"], ["2020-03", "COVID-19"], ["2022-02", "Ukraine"]];
+  let DATA = null, RANGE = "all", HOVER = null;
+  const charts = [];
+
+  function rangeStart(series) {
+    const last = series[series.length - 1][0];
+    const [ly, lm] = last.split("-").map(Number);
+    if (RANGE === "2008") return "2008-01";
+    if (RANGE === "10y") return `${ly - 10}-${String(lm).padStart(2, "0")}`;
+    if (RANGE === "5y") return `${ly - 5}-${String(lm).padStart(2, "0")}`;
+    return series[0][0];
+  }
+
+  /* generic chart: rows = [{m, ...}], lines = [{key, cls}], opts */
+  function drawChart(host, rows, opt) {
+    host.textContent = "";
+    const W = Math.max(300, host.clientWidth), H = opt.height;
+    const m = {t: opt.events ? 34 : 10, r: opt.endLabels ? 112 : 14, b: 28, l: 44};
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, "aria-hidden": "true", focusable: "false"}, host);
+    const n = rows.length;
+    const x = i => m.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
+    let lo = Infinity, hi = -Infinity;
+    rows.forEach(r => opt.lines.forEach(L => { const v = r[L.key]; if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+    if (opt.zeroBase) lo = Math.min(lo, 0);
+    if (opt.symmetric) { const a = Math.max(Math.abs(lo), Math.abs(hi)); lo = -a; hi = a; }
+    const pad = (hi - lo) * 0.06; lo -= opt.zeroBase && lo >= 0 ? 0 : pad; hi += pad;
+    const ticks = niceTicks(lo, hi, Math.max(3, Math.round(ih / 52)));
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
+    const y = v => m.t + ih - ((v - lo) / (hi - lo)) * ih;
+
+    // grid + y axis
+    const gAxis = el("g", {class: "axis"}, svg);
+    ticks.forEach(t => {
+      el("line", {x1: m.l, x2: m.l + iw, y1: y(t), y2: y(t), class: t === 0 && opt.zeroLine ? "zeroline" : "gridline"}, svg);
+      txt(gAxis, m.l - 8, y(t) + 4, t === 0 ? "0" : fmt(t, Number.isInteger(t) ? 0 : 1), "", "end");
+    });
+    // x axis: years
+    const years = [...new Set(rows.map(r => +r.m.slice(0, 4)))];
+    const spanY = years[years.length - 1] - years[0] + 1;
+    const every = iw / spanY < 26 ? (iw / spanY < 13 ? 5 : 2) : 1;
+    rows.forEach((r, i) => {
+      if (r.m.endsWith("-01")) {
+        const yr = +r.m.slice(0, 4);
+        if (yr % every === 0) {
+          el("line", {x1: x(i), x2: x(i), y1: m.t + ih, y2: m.t + ih + 4, class: "gridline"}, svg);
+          txt(gAxis, x(i), m.t + ih + 18, String(yr), "", "middle");
+        }
+      }
+    });
+    // preliminary band
+    if (opt.prelim) {
+      const first = rows.findIndex(r => r.p);
+      if (first >= 0) {
+        const x0 = first > 0 ? (x(first - 1) + x(first)) / 2 : x(first);
+        el("rect", {x: x0, y: m.t, width: Math.max(2, m.l + iw - x0 + 2), height: ih, class: "prelim-band"}, svg);
+        if (opt.prelimLabel && m.l + iw - x0 > 50) txt(svg, m.l + iw - 2, m.t + 12, "Preliminary", "prelim-label", "end");
+      }
+    }
+    // events
+    if (opt.events) { const ends = [-Infinity, -Infinity]; EVENTS.forEach(([ym, label]) => {
+      const i = rows.findIndex(r => r.m === ym);
+      if (i < 0) return;
+      const t = txt(svg, x(i) + 4, m.t - 8, label, "event-label", "start");
+      const w = t.getComputedTextLength ? t.getComputedTextLength() : label.length * 6;
+      const row = [0, 1].find(k => x(i) + 4 >= ends[k] + 6 && x(i) + 4 + w <= m.l + iw + m.r);
+      if (row === undefined) { t.remove(); el("line", {x1: x(i), x2: x(i), y1: m.t, y2: m.t + ih, class: "event-line"}, svg); return; }
+      t.setAttribute("y", m.t - 6 - row * 13); ends[row] = x(i) + 4 + w;
+      if (row === 1) t.setAttribute("x", x(i) - 2);
+      el("line", {x1: x(i), x2: x(i), y1: row === 0 ? m.t - 16 : m.t, y2: m.t + ih, class: "event-line"}, svg);
+    }); }
+    // washes
+    const path = (key, from) => rows.map((r, i) => r[key] == null ? null : `${x(i).toFixed(2)},${y(r[key]).toFixed(2)}`).filter(Boolean);
+    if (opt.diverging) {
+      const key = opt.lines[0].key, pts = path(key);
+      const z = y(0), area = `M${x(0).toFixed(2)},${z} L${pts.join(" L")} L${x(n - 1).toFixed(2)},${z} Z`;
+      const id = host.id;
+      const defs = el("defs", {}, svg);
+      const cp = el("clipPath", {id: id + "-above"}, defs); el("rect", {x: m.l, y: m.t - 2, width: iw, height: Math.max(0, z - m.t + 2)}, cp);
+      const cn = el("clipPath", {id: id + "-below"}, defs); el("rect", {x: m.l, y: z, width: iw, height: Math.max(0, m.t + ih - z + 2)}, cn);
+      el("path", {d: area, class: "wash-pos", "clip-path": `url(#${id}-above)`}, svg);
+      el("path", {d: area, class: "wash-neg", "clip-path": `url(#${id}-below)`}, svg);
+    }
+    if (opt.inkWash) {
+      const key = opt.lines[0].key, pts = path(key);
+      el("path", {d: `M${x(0).toFixed(2)},${y(Math.max(lo, 0))} L${pts.join(" L")} L${x(n - 1).toFixed(2)},${y(Math.max(lo, 0))} Z`, class: "wash-ink"}, svg);
+    }
+    // lines (context first so the accent sits on top)
+    opt.lines.slice().sort((a, b) => (a.cls === "context" ? -1 : 1) - (b.cls === "context" ? -1 : 1)).forEach(L => {
+      const segs = []; let cur = [];
+      rows.forEach((r, i) => { if (r[L.key] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(`${x(i).toFixed(2)},${y(r[L.key]).toFixed(2)}`); });
+      if (cur.length) segs.push(cur);
+      segs.forEach(s => el("path", {d: "M" + s.join(" L"), class: "series-line " + (L.cls || "")}, svg));
+    });
+    // end labels (direct labels, two series)
+    if (opt.endLabels) {
+      const lastI = n - 1, placed = [];
+      opt.lines.forEach(L => {
+        let i = lastI; while (i >= 0 && rows[i][L.key] == null) i--;
+        if (i < 0) return;
+        let yy = y(rows[i][L.key]) + 4;
+        placed.forEach(p => { if (Math.abs(p - yy) < 14) yy = p + (yy >= p ? 14 : -14); });
+        placed.push(yy);
+        txt(svg, m.l + iw + 8, yy, L.label, "end-label", "start");
+      });
+    }
+    // hover layer
+    const cross = el("line", {x1: 0, x2: 0, y1: m.t, y2: m.t + ih, class: "crosshair", visibility: "hidden"}, svg);
+    const dots = opt.lines.map(L => el("circle", {r: 4.5, class: "hover-dot" + (L.cls === "context" ? " context" : ""), visibility: "hidden"}, svg));
+    const hit = el("rect", {x: m.l, y: 0, width: iw, height: H, fill: "transparent"}, svg);
+    const chart = {host, rows, opt, x, y, m, iw, ih, cross, dots, n};
+    const idxAt = clientX => { const b = svg.getBoundingClientRect(); const px = (clientX - b.left) * (W / b.width); return Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / iw) * (n - 1)))); };
+    hit.addEventListener("pointermove", e => setHover(rows[idxAt(e.clientX)].m, chart));
+    hit.addEventListener("pointerdown", e => setHover(rows[idxAt(e.clientX)].m, chart));
+    hit.addEventListener("pointerleave", () => setHover(null));
+    return chart;
+  }
+
+  function showHover(ch, ym) {
+    const i = ym == null ? -1 : ch.rows.findIndex(r => r.m === ym);
+    if (i < 0) { ch.cross.setAttribute("visibility", "hidden"); ch.dots.forEach(d => d.setAttribute("visibility", "hidden")); return; }
+    const X = ch.x(i);
+    ch.cross.setAttribute("x1", X); ch.cross.setAttribute("x2", X); ch.cross.setAttribute("visibility", "visible");
+    ch.opt.lines.forEach((L, k) => {
+      const v = ch.rows[i][L.key];
+      if (v == null) { ch.dots[k].setAttribute("visibility", "hidden"); return; }
+      ch.dots[k].setAttribute("cx", X); ch.dots[k].setAttribute("cy", ch.y(v)); ch.dots[k].setAttribute("visibility", "visible");
+    });
+  }
+
+  function setHover(ym, src) {
+    HOVER = ym;
+    const tip = $("#tooltip");
+    charts.forEach(ch => showHover(ch, (ch.opt.group === (src ? src.opt.group : null)) ? ym : null));
+    if (ym == null || !src) { tip.classList.remove("show"); return; }
+    const i = src.rows.findIndex(r => r.m === ym), r = src.rows[i];
+    tip.textContent = "";
+    const add = (tag, cls, s) => { const n = document.createElement(tag); if (cls) n.className = cls; if (s != null) n.textContent = s; tip.appendChild(n); return n; };
+    add("p", "tt-month", mLabel(ym, true));
+    src.opt.tip(r).forEach(([v, name, cls]) => {
+      const row = add("div", "tt-row");
+      const k = document.createElement("span"); k.className = "tt-key " + (cls || ""); row.appendChild(k);
+      const a = document.createElement("span"); a.className = "v"; a.textContent = v; row.appendChild(a);
+      const b = document.createElement("span"); b.className = "n"; b.textContent = name; row.appendChild(b);
+    });
+    if (r.p) add("p", "tt-note", "Preliminary: uses EIA estimates");
+    // position next to the crosshair (page coordinates), kept inside the viewport
+    const hb = src.host.getBoundingClientRect(), svgEl = src.host.querySelector("svg");
+    const scale = hb.width / parseFloat(svgEl.getAttribute("width"));
+    const px = hb.left + src.x(i) * scale;
+    tip.classList.add("show");
+    const tw = tip.offsetWidth, vw = document.documentElement.clientWidth;
+    let left = px + 14; if (left + tw > vw - 8) left = px - tw - 14; left = Math.max(8, Math.min(left, vw - tw - 8));
+    tip.style.left = (left + window.scrollX) + "px";
+    tip.style.top = (hb.top + window.scrollY + 8) + "px";
+  }
+
+  function keyNav(host) {
+    host.addEventListener("keydown", e => {
+      const ch = charts.find(c => c.host === host); if (!ch) return;
+      const rows = ch.rows; let i = HOVER ? rows.findIndex(r => r.m === HOVER) : -1;
+      if (e.key === "ArrowRight") i = Math.min(rows.length - 1, i < 0 ? rows.length - 1 : i + 1);
+      else if (e.key === "ArrowLeft") i = Math.max(0, i < 0 ? rows.length - 1 : i - 1);
+      else if (e.key === "Home") i = 0; else if (e.key === "End") i = rows.length - 1;
+      else if (e.key === "Escape") { setHover(null); return; } else return;
+      e.preventDefault(); setHover(rows[i].m, ch);
+    });
+    host.addEventListener("blur", () => setHover(null));
+  }
+
+  function render() {
+    charts.length = 0;
+    const s = DATA.series.filter(r => r[0] >= rangeStart(DATA.series));
+    const rows = s.map(r => ({m: r[0], v: r[1], vol: r[2], p: !!r[3]}));
+    const c1 = drawChart($("#chart-sent"), rows, {height: 300, lines: [{key: "v"}], diverging: true, zeroLine: true, symmetric: true, prelim: true, prelimLabel: true, events: true, group: "main",
+      tip: r => [[fmtSigned(r.v), "sentiment", ""], [fmt(r.vol), "volatility", "context"]]});
+    const c2 = drawChart($("#chart-vol"), rows, {height: 190, lines: [{key: "vol"}], inkWash: true, zeroBase: true, prelim: true, group: "main",
+      tip: r => [[fmtSigned(r.v), "sentiment", ""], [fmt(r.vol), "volatility", "context"]]});
+    charts.push(c1, c2);
+    // replication chart (fixed span)
+    const pub = new Map(DATA.published.map(r => [r[0], r[1]]));
+    const rrows = DATA.series.filter(r => pub.has(r[0])).map(r => ({m: r[0], cur: r[1], pub: pub.get(r[0])}));
+    if (rrows.length) {
+      const c3 = drawChart($("#chart-rep"), rrows, {height: 260, lines: [{key: "pub", cls: "context", label: "Published"}, {key: "cur", label: "Current"}], zeroLine: true, symmetric: true, endLabels: true, group: "rep",
+        tip: r => [[fmtSigned(r.cur), "current release", ""], [fmtSigned(r.pub), "published", "context"]]});
+      charts.push(c3);
+    }
+    if (HOVER) setHover(null);
+  }
+
+  function fillKpis() {
+    const S = DATA.series, last = S[S.length - 1], prev = S[S.length - 2], meta = DATA.meta;
+    $("#k-latest-label").textContent = "Latest reading, " + mLabel(last[0], true);
+    $("#k-latest").textContent = fmtSigned(last[1]);
+    $("#k-latest-sub").textContent = `${fmtSigned(last[1] - prev[1])} vs ${mLabel(prev[0])}` + (last[3] ? " · preliminary" : "");
+    const vals = S.map(r => r[1]), below = vals.filter(v => v < last[1]).length;
+    const pct = Math.round(100 * below / (vals.length - 1));
+    $("#k-rank").textContent = pct + "%";
+    $("#k-rank-sub").textContent = `of all other months since ${mLabel(S[0][0], true)}`;
+    $("#k-vol").textContent = fmt(last[2]);
+    const vols = S.map(r => r[2]).slice().sort((a, b) => a - b), med = vols[Math.floor(vols.length / 2)];
+    $("#k-vol-sub").textContent = `median since 1998: ${fmt(med)}`;
+    $("#k-through").textContent = mLabel(last[0], true);
+    const up = new Date(meta.updated + "T00:00:00Z");
+    $("#k-updated").textContent = "Updated " + up.getUTCDate() + " " + MONTHS_LONG[up.getUTCMonth()] + " " + up.getUTCFullYear();
+    $("#foot-updated").textContent = `Release ${mLabel(last[0])}, updated ${meta.updated}. Updated automatically every month.`;
+    const pre = S.filter(r => r[3]);
+    $("#prelim-note").textContent = pre.length
+      ? `Shaded: ${pre.length === 1 ? mLabel(pre[0][0]) : mLabel(pre[0][0]) + " to " + mLabel(pre[pre.length - 1][0])} use EIA estimates of OPEC production and will be revised when final data are published. Vertical lines mark the collapse of Lehman Brothers (September 2008), the COVID-19 shock (March 2020) and Russia's invasion of Ukraine (February 2022).`
+      : "Vertical lines mark the collapse of Lehman Brothers (September 2008), the COVID-19 shock (March 2020) and Russia's invasion of Ukraine (February 2022).";
+    // table view (newest first)
+    const tb = $("#data-table tbody"); tb.textContent = "";
+    S.slice().reverse().forEach(r => {
+      const tr = document.createElement("tr");
+      [mLabel(r[0]), fmtSigned(r[1], 2), fmt(r[2], 2), r[3] ? "preliminary" : ""].forEach((s, k) => { const td = document.createElement(k ? "td" : "th"); if (!k) td.scope = "row"; td.textContent = s; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    // estimates
+    const names = {"Constant": "Constant", "L.d_OIL_PRICE": "Brent, lag", "L.d_SHIPPING": "Shipping activity, lag", "d_INVENTORIES": "U.S. inventories, same month", "L.d_INVENTORIES": "U.S. inventories, lag",
+      "d_OPEC_PRODUCTION": "OPEC production, same month", "L.d_OPEC_PRODUCTION": "OPEC production, lag", "L.d_GOLD": "Gold, lag", "L.d_SP500": "S&P 500, lag", "L.d_TBILL3M": "3-month T-bill, lag",
+      "L.d_USDX": "U.S. dollar index, lag", "L.d_INDPRO": "Industrial production, lag", "L.d_GPR": "Geopolitical risk, lag"};
+    const et = $("#est-table tbody"); et.textContent = "";
+    DATA.coefficients.forEach(c => {
+      const tr = document.createElement("tr");
+      [names[c.name] || c.name, fmt(c.coef, 3), fmt(c.se, 3)].forEach((s, k) => { const td = document.createElement("td"); td.textContent = s; tr.appendChild(td); });
+      et.appendChild(tr);
+    });
+    $("#est-caption").textContent = `OLS with heteroskedasticity-robust (HC1) standard errors, ${mLabel(meta.sample_start)} to ${mLabel(meta.latest_month)}, ${meta.nobs} months, R² = ${meta.r2.toFixed(3)}.`;
+    // replication stats
+    const pub = new Map(DATA.published.map(r => [r[0], r]));
+    const both = S.filter(r => pub.has(r[0]));
+    if (both.length > 2) {
+      const corr = (a, b) => { const n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); };
+      const a = both.map(r => r[1]), b = both.map(r => pub.get(r[0])[1]);
+      $("#r-corr").textContent = corr(a, b).toFixed(3);
+      $("#r-span").textContent = `${mLabel(both[0][0])} to ${mLabel(both[both.length - 1][0])}, ${both.length} months`;
+      $("#r-sign").textContent = Math.round(100 * a.filter((v, i) => Math.sign(v) === Math.sign(b[i])).length / a.length) + "%";
+      $("#r-vcorr").textContent = corr(both.map(r => r[2]), both.map(r => pub.get(r[0])[2])).toFixed(3);
+    }
+  }
+
+  document.querySelector(".controls").addEventListener("click", e => {
+    const b = e.target.closest("[data-range]"); if (!b || !DATA) return;
+    RANGE = b.dataset.range;
+    document.querySelectorAll("[data-range]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    const s = document.getElementById(b.dataset.copy).textContent.trim();
+    try { await navigator.clipboard.writeText(s); b.textContent = "Copied"; } catch (err) { b.textContent = "Select and copy"; }
+    setTimeout(() => { b.textContent = "Copy"; }, 1800);
+  });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => DATA && render(), 150); });
+
+  fetch("data/oil_sentiment_index.json", {cache: "no-cache"})
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(js => {
+      DATA = js;
+      document.querySelectorAll("[data-timing]").forEach(n => { n.hidden = n.dataset.timing !== js.meta.timing; });
+      document.querySelectorAll("[data-shipping]").forEach(n => { n.hidden = n.dataset.shipping !== js.meta.shipping; });
+      fillKpis(); render();
+      ["#chart-sent", "#chart-vol", "#chart-rep"].forEach(s => keyNav($(s)));
+    })
+    .catch(() => {
+      const box = document.createElement("p"); box.className = "error";
+      box.textContent = "The chart data could not be loaded. The index is available in the Excel and CSV downloads above.";
+      $("#chart-sent").replaceWith(box);
+    });
+})();
+</script>
+<script data-goatcounter="https://anastasioud.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
