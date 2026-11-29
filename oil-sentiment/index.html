@@ -117,9 +117,9 @@ h3:first-child{margin-top:0}
 .wash-pos{fill:var(--pos);opacity:var(--wash)}
 .wash-neg{fill:var(--neg);opacity:var(--wash)}
 .wash-ink{fill:var(--ink);opacity:.07}
-.prelim-band{fill:var(--ink);opacity:.06}
+.prelim-band{fill:var(--ink);opacity:.11}
 .prelim-label{font-family:var(--text);font-size:11px;fill:var(--ink-2)}
-.event-line{stroke:var(--ink-2);stroke-width:1;opacity:.45;shape-rendering:crispEdges}
+.event-band{fill:var(--ink);opacity:.07}
 .event-label{font-family:var(--text);font-size:11px;fill:var(--ink-2)}
 .crosshair{stroke:var(--ink-2);stroke-width:1;shape-rendering:crispEdges}
 .hover-dot{stroke:var(--paper);stroke-width:2;fill:var(--ink)}
@@ -293,8 +293,6 @@ footer a{color:inherit}
       <div class="body prose">
         <ul class="list">
           <li><a href="data/oil_sentiment_index.xlsx" download><b>Excel workbook</b></a>: the monthly index and its volatility, charts, the current estimates, the series published with the article, and a description of every input.</li>
-          <li><a href="data/oil_sentiment_index.csv" download><b>CSV</b></a>: <code>month, oil_sentiment, oil_sentiment_volatility, preliminary</code>.</li>
-          <li><a href="data/published_2025.csv" download><b>Published series (2025)</b></a>: the index and volatility exactly as used in the article, March 1998 to March 2023.</li>
           <li><a href="data/inputs_public.csv" download><b>Inputs</b></a>: the monthly inputs from public-domain and open sources. The S&amp;P 500 and the dollar index are licensed market data and are downloaded by the code rather than redistributed.</li>
           <li><a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/data/vintages"><b>Past vintages</b></a>: every monthly release is archived, so earlier work can be reproduced.</li>
           <li><a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/code"><b>Code</b></a>: the Python script that downloads the data, estimates the models, runs the checks and writes these files.</li>
@@ -432,7 +430,14 @@ footer a{color:inherit}
     return t;
   }
 
-  const EVENTS = [["2008-09", "Lehman"], ["2020-03", "COVID-19"], ["2022-02", "Ukraine"]];
+  let EVENTS = [
+    {start: "2000-04", end: "2000-10", label: "Production falls", long: "production falls in the early 2000s due to lack of investment"},
+    {start: "2008-01", end: "2008-12", label: "Global Financial Crisis", long: "the 2008 global financial crisis"},
+    {start: "2010-10", end: "2011-01", label: "Arab Spring", long: "the Arab Spring"},
+    {start: "2014-11", end: "2015-03", label: "Yemen intervention", long: "the Saudi Arabian-led intervention in Yemen"},
+    {start: "2018-08", end: "2018-12", label: "Excess supply", long: "excessive supply by oil-producing countries"},
+    {start: "2019-11", end: "2020-12", label: "COVID-19", long: "the outbreak of the COVID-19 pandemic"},
+    {start: "2022-02", end: "2022-02", label: "Ukraine", long: "Russia's invasion of Ukraine"}];
   let DATA = null, RANGE = "all", HOVER = null;
   const charts = [];
 
@@ -449,7 +454,7 @@ footer a{color:inherit}
   function drawChart(host, rows, opt) {
     host.textContent = "";
     const W = Math.max(300, host.clientWidth), H = opt.height;
-    const m = {t: opt.events ? 34 : 10, r: opt.endLabels ? 112 : 14, b: 28, l: 44};
+    const m = {t: opt.events ? 48 : 10, r: opt.endLabels ? 112 : 14, b: 28, l: 44};
     const iw = W - m.l - m.r, ih = H - m.t - m.b;
     const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, width: W, height: H, "aria-hidden": "true", focusable: "false"}, host);
     const n = rows.length;
@@ -492,17 +497,22 @@ footer a{color:inherit}
       }
     }
     // events
-    if (opt.events) { const ends = [-Infinity, -Infinity]; EVENTS.forEach(([ym, label]) => {
-      const i = rows.findIndex(r => r.m === ym);
-      if (i < 0) return;
-      const t = txt(svg, x(i) + 4, m.t - 8, label, "event-label", "start");
-      const w = t.getComputedTextLength ? t.getComputedTextLength() : label.length * 6;
-      const row = [0, 1].find(k => x(i) + 4 >= ends[k] + 6 && x(i) + 4 + w <= m.l + iw + m.r);
-      if (row === undefined) { t.remove(); el("line", {x1: x(i), x2: x(i), y1: m.t, y2: m.t + ih, class: "event-line"}, svg); return; }
-      t.setAttribute("y", m.t - 6 - row * 13); ends[row] = x(i) + 4 + w;
-      if (row === 1) t.setAttribute("x", x(i) - 2);
-      el("line", {x1: x(i), x2: x(i), y1: row === 0 ? m.t - 16 : m.t, y2: m.t + ih, class: "event-line"}, svg);
-    }); }
+    if (opt.events) {
+      const step = n > 1 ? iw / (n - 1) : iw, ends = [-Infinity, -Infinity, -Infinity];
+      const first = rows[0].m, last = rows[n - 1].m;
+      EVENTS.forEach(ev => {
+        if (ev.end < first || ev.start > last) return;
+        const i0 = Math.max(0, rows.findIndex(r => r.m >= ev.start));
+        let i1 = rows.length - 1; for (let k = rows.length - 1; k >= 0; k--) { if (rows[k].m <= ev.end) { i1 = k; break; } }
+        const xa = Math.max(m.l, x(i0) - step / 2), xb = Math.min(m.l + iw, x(i1) + step / 2);
+        el("rect", {x: xa, y: m.t, width: Math.max(1.5, xb - xa), height: ih, class: "event-band"}, svg);
+        const t = txt(svg, xa, m.t - 6, ev.label, "event-label", "start");
+        const w = t.getComputedTextLength ? t.getComputedTextLength() : ev.label.length * 6;
+        const row = [0, 1, 2].find(k => xa >= ends[k] + 6 && xa + w <= m.l + iw + m.r);
+        if (row === undefined) { t.remove(); return; }
+        t.setAttribute("y", m.t - 6 - row * 13); ends[row] = xa + w;
+      });
+    }
     // washes
     const path = (key, from) => rows.map((r, i) => r[key] == null ? null : `${x(i).toFixed(2)},${y(r[key]).toFixed(2)}`).filter(Boolean);
     if (opt.diverging) {
@@ -622,6 +632,13 @@ footer a{color:inherit}
     if (HOVER) setHover(null);
   }
 
+  function eventsNote() {
+    const fromPaper = EVENTS.filter(e => e.label !== "Ukraine").map(e => e.long);
+    const list = fromPaper.length > 1 ? fromPaper.slice(0, -1).join("; ") + "; and " + fromPaper[fromPaper.length - 1] : fromPaper.join("");
+    const ukr = EVENTS.some(e => e.label === "Ukraine") ? " The thin band marks Russia's invasion of Ukraine (February 2022)." : "";
+    return `Shaded periods mark the major events highlighted in Figure 3 of the article: ${list}.${ukr}`;
+  }
+
   function fillKpis() {
     const S = DATA.series, last = S[S.length - 1], prev = S[S.length - 2], meta = DATA.meta;
     $("#k-latest-label").textContent = "Latest reading, " + mLabel(last[0], true);
@@ -640,8 +657,8 @@ footer a{color:inherit}
     $("#foot-updated").textContent = `Release ${mLabel(last[0])}, updated ${meta.updated}. Updated automatically every month.`;
     const pre = S.filter(r => r[3]);
     $("#prelim-note").textContent = pre.length
-      ? `Shaded: ${pre.length === 1 ? mLabel(pre[0][0]) : mLabel(pre[0][0]) + " to " + mLabel(pre[pre.length - 1][0])} use EIA estimates of OPEC production and will be revised when final data are published. Vertical lines mark the collapse of Lehman Brothers (September 2008), the COVID-19 shock (March 2020) and Russia's invasion of Ukraine (February 2022).`
-      : "Vertical lines mark the collapse of Lehman Brothers (September 2008), the COVID-19 shock (March 2020) and Russia's invasion of Ukraine (February 2022).";
+      ? `${eventsNote()} The darker band at the end (${pre.length === 1 ? mLabel(pre[0][0]) : mLabel(pre[0][0]) + " to " + mLabel(pre[pre.length - 1][0])}) marks preliminary values, which use EIA estimates of OPEC production and will be revised when final data are published.`
+      : eventsNote();
     // table view (newest first)
     const tb = $("#data-table tbody"); tb.textContent = "";
     S.slice().reverse().forEach(r => {
@@ -691,6 +708,7 @@ footer a{color:inherit}
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(js => {
       DATA = js;
+      if (Array.isArray(js.meta.events) && js.meta.events.length) EVENTS = js.meta.events;
       document.querySelectorAll("[data-timing]").forEach(n => { n.hidden = n.dataset.timing !== js.meta.timing; });
       document.querySelectorAll("[data-shipping]").forEach(n => { n.hidden = n.dataset.shipping !== js.meta.shipping; });
       fillKpis(); render();

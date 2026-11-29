@@ -262,6 +262,18 @@ def garch11_eviews(y: np.ndarray, lam: float = 0.7):
 # --------------------------------------------------------------------------------------
 # Outputs
 # --------------------------------------------------------------------------------------
+# Major oil-market events shaded in the charts. The first six follow Figure 3 of the article
+# (periods read from the figure); the last one marks Russia's invasion of Ukraine.
+EVENTS = [
+    {"start": "2000-04", "end": "2000-10", "label": "Production falls", "long": "production falls in the early 2000s due to lack of investment"},
+    {"start": "2008-01", "end": "2008-12", "label": "Global Financial Crisis", "long": "the 2008 global financial crisis"},
+    {"start": "2010-10", "end": "2011-01", "label": "Arab Spring", "long": "the Arab Spring"},
+    {"start": "2014-11", "end": "2015-03", "label": "Yemen intervention", "long": "the Saudi Arabian-led intervention in Yemen"},
+    {"start": "2018-08", "end": "2018-12", "label": "Excess supply", "long": "excessive supply by oil-producing countries"},
+    {"start": "2019-11", "end": "2020-12", "label": "COVID-19", "long": "the outbreak of the COVID-19 pandemic"},
+    {"start": "2022-02", "end": "2022-02", "label": "Ukraine", "long": "Russia's invasion of Ukraine"},
+]
+
 REGRESSOR_NAMES = {
     "Constant": "Constant", "L.d_OIL_PRICE": "Brent, lag", "L.d_SHIPPING": "Shipping activity, lag",
     "d_INVENTORIES": "U.S. inventories, same month", "L.d_INVENTORIES": "U.S. inventories, lag",
@@ -391,7 +403,7 @@ def write_png(path: Path, idx: pd.DataFrame, meta: dict):
     v = idx["oil_sentiment"].to_numpy()
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
     fig = plt.figure(figsize=(12, 6.3), dpi=100, facecolor=paper)
-    ax = fig.add_axes([0.065, 0.14, 0.905, 0.62], facecolor=paper)
+    ax = fig.add_axes([0.065, 0.14, 0.905, 0.58], facecolor=paper)
     a = np.nanmax(np.abs(v)) * 1.08
     ax.set_ylim(-a, a)
     ax.fill_between(t, v, 0, where=v >= 0, interpolate=True, color=pos, alpha=0.25, linewidth=0)
@@ -403,12 +415,24 @@ def write_png(path: Path, idx: pd.DataFrame, meta: dict):
         ax.text(t[-1] + pd.Timedelta(days=20), a * 0.93, "Preliminary", ha="right", va="top", fontsize=9, color=ink2)
     ax.plot(t, v, color=ink, linewidth=1.3, solid_joinstyle="round")
     ax.axhline(0, color="#8A8F9C", linewidth=0.9)
-    for ym, lab in [("2008-09", "Lehman"), ("2020-03", "COVID-19"), ("2022-02", "Ukraine")]:
-        p = pd.Period(ym, "M")
-        if p in idx.index:
-            xe = p.to_timestamp(how="start") + pd.Timedelta(days=14)
-            ax.axvline(xe, color=ink2, linewidth=0.8, alpha=0.45)
-            ax.text(xe + pd.Timedelta(days=40), a * 1.02, lab, fontsize=9, color=ink2, va="bottom")
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    ends = [-np.inf, -np.inf, -np.inf]
+    for ev in EVENTS:
+        p0, p1 = pd.Period(ev["start"], "M"), pd.Period(ev["end"], "M")
+        if p1 < idx.index[0] or p0 > idx.index[-1]:
+            continue
+        x0e, x1e = p0.to_timestamp(how="start"), (p1 + 1).to_timestamp(how="start")
+        ax.axvspan(x0e, x1e, color=ink, alpha=0.08, linewidth=0, zorder=0)
+        txt = ax.text(x0e, a * 1.02, ev["label"], fontsize=9, color=ink2, va="bottom")
+        bb = txt.get_window_extent(renderer)
+        for row in range(3):
+            if bb.x0 >= ends[row] + 6:
+                txt.set_y(a * (1.02 + 0.115 * row))
+                ends[row] = bb.x1
+                break
+        else:
+            txt.remove()
     ax.grid(axis="y", color=grid, linewidth=0.8)
     ax.set_axisbelow(True)
     for s in ax.spines.values():
@@ -571,6 +595,7 @@ def main():
         "sources": SOURCES,
         "method_text": method_text,
         "notes": notes,
+        "events": EVENTS,
         "citation": ("Anastasiou, D., Ftiti, Z., Louhichi, W., Rizos, A., & Stratopoulou, A. (2025). The influence of oil "
                      "investors' sentiment on inflation dynamics and uncertainty. Energy Economics, 142, 108097."),
         "doi": "https://doi.org/10.1016/j.eneco.2024.108097",
