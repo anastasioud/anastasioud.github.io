@@ -82,6 +82,9 @@ h1{font-family:var(--display);font-weight:500;font-size:clamp(2.5rem,6vw,4.75rem
 .btn.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .btn.primary:hover{background:var(--wax);border-color:var(--wax);color:var(--paper)}
 .btn small{font-size:.75rem;opacity:.75}
+.hero-note{margin:16px 0 0;font-size:.875rem;color:var(--ink-2)}
+.hero-note a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--rule)}
+.hero-note a:hover{color:var(--wax);text-decoration-color:var(--wax)}
 
 /* sections */
 .section{padding:clamp(44px,6vw,84px) 0}
@@ -153,28 +156,6 @@ th:first-child,td:first-child{text-align:left}
 thead th{position:sticky;top:0;background:var(--paper);font-weight:600;color:var(--ink)}
 tbody tr:last-child td{border-bottom:0}
 
-/* method */
-.equation{font-family:var(--display);font-size:clamp(1.0625rem,1.9vw,1.3125rem);line-height:1.6;padding:16px 20px;border:1px solid var(--rule);border-left:3px solid var(--wax);background:var(--paper);margin:8px 0 18px;overflow-x:auto;white-space:nowrap}
-.section.alt .equation{background:var(--paper)}
-.equation i{font-style:italic}
-.op{font-family:var(--text);font-style:normal;font-weight:400;margin:0 .32em}
-.op.sum{margin-right:.05em;font-size:1.05em}
-.hat{position:relative;display:inline-block}
-.hat::before{content:"^";position:absolute;left:52%;transform:translateX(-50%);top:-.5em;font-size:.8em;font-style:normal;font-family:var(--text)}
-.var-table{margin:6px 0 4px}
-.var-table td,.var-table th{text-align:left;white-space:normal;vertical-align:top}
-.var-table td:first-child{font-weight:600;white-space:nowrap}
-.var-table .src{color:var(--ink-2)}
-.list{padding-left:1.1em;margin:0 0 1em;max-width:70ch}
-.list li{margin:0 0 .55em}
-.est-table td:first-child{font-weight:500}
-
-/* replication stats */
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 0 22px}
-.stat{padding:14px 16px 16px 0}
-.stat + .stat{padding-left:16px;border-left:1px solid var(--rule)}
-.stat .kpi-value{font-size:clamp(1.5rem,2.6vw,2rem)}
-
 /* citation */
 .cite-box{position:relative;border:1px solid var(--rule);border-radius:8px;background:var(--paper);padding:16px 84px 16px 18px;margin:0 0 16px}
 .section.alt .cite-box{background:var(--paper)}
@@ -198,8 +179,6 @@ footer a{color:inherit}
 }
 @media (max-width: 640px){
   .brand-name{display:none}
-  .stats{grid-template-columns:1fr}
-  .stat + .stat{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
 }
 @media (max-width: 420px){
   .kpis{grid-template-columns:1fr}
@@ -216,9 +195,6 @@ footer a{color:inherit}
     <nav aria-label="Page sections">
       <ul class="nav-links">
         <li><a href="#index">Index</a></li>
-        <li><a href="#data">Download</a></li>
-        <li><a href="#method">Methodology</a></li>
-        <li><a href="#replication">Replication</a></li>
         <li><a href="#cite">Citation</a></li>
         <li><a href="../">Main site</a></li>
       </ul>
@@ -243,6 +219,7 @@ footer a{color:inherit}
         <li><a class="btn" href="data/oil_sentiment_index.csv" download>Download CSV <small>.csv</small></a></li>
         <li><a class="btn" href="data/oil_sentiment_index.png" download>Chart <small>.png</small></a></li>
       </ul>
+      <p class="hero-note">Updated automatically every month · <a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/data/vintages">past releases</a> · <a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/code">code</a></p>
     </div>
   </section>
 
@@ -284,96 +261,7 @@ footer a{color:inherit}
     </div>
   </section>
 
-  <section class="section alt" id="data" aria-labelledby="h-data">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="h-data">Download</h2>
-        <p>Free to use with a citation of the article.</p>
-      </div>
-      <div class="body prose">
-        <ul class="list">
-          <li><a href="data/oil_sentiment_index.xlsx" download><b>Excel workbook</b></a>: the monthly index and its volatility, charts, the current estimates, the series published with the article, and a description of every input.</li>
-          <li><a href="data/inputs_public.csv" download><b>Inputs</b></a>: the monthly inputs from public-domain and open sources. The S&amp;P 500 and the dollar index are licensed market data and are downloaded by the code rather than redistributed.</li>
-          <li><a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/data/vintages"><b>Past vintages</b></a>: every monthly release is archived, so earlier work can be reproduced.</li>
-          <li><a href="https://github.com/anastasioud/anastasioud.github.io/tree/main/oil-sentiment/code"><b>Code</b></a>: the Python script that downloads the data, estimates the models, runs the checks and writes these files.</li>
-        </ul>
-        <p class="status" id="schedule-note">The update runs automatically around the 20th of every month. It covers the latest month for which every input has been published, and it is published only if all validation checks pass.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="method" aria-labelledby="h-method">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="h-method">Methodology</h2>
-        <p>Orthogonalisation of the Brent price against oil-market fundamentals.</p>
-      </div>
-      <div class="body prose">
-        <p>Oil prices respond to global demand, to supply and to financial conditions, but also to the mood of market participants. Following Baker and Wurgler (2007), Ling, Ooi and Le (2015) and Anastasiou, Kapopoulos and Zekente (2021), the index removes the part of oil price changes that fundamentals explain and keeps the rest as sentiment. Each month the following equation is estimated by OLS:</p>
-        <div class="equation" role="math" aria-label="Delta oil price at t equals c plus beta times Delta oil price at t minus 1, plus the sum of phi k times Delta x k at t minus 1, plus the sum of gamma j times Delta s j at t, plus theta t">
-          Δ<i>OIL</i><sub><i>t</i></sub><span class="op">=</span><i>c</i><span class="op">+</span><i>β</i> Δ<i>OIL</i><sub><i>t</i>−1</sub><span class="op">+</span><span class="op sum">Σ</span><sub><i>k</i></sub> <i>φ</i><sub><i>k</i></sub> Δ<i>x</i><sub><i>k</i>,<i>t</i>−1</sub><span data-timing="paper"><span class="op">+</span><span class="op sum">Σ</span><sub><i>j</i></sub> <i>γ</i><sub><i>j</i></sub> Δ<i>s</i><sub><i>j</i>,<i>t</i></sub></span><span class="op">+</span><i>θ</i><sub><i>t</i></sub>,
-          &nbsp;&nbsp;&nbsp; <i>OILSENT</i><sub><i>t</i></sub><span class="op">≡</span><i class="hat">θ</i><sub><i>t</i></sub>
-        </div>
-        <p>Δ is the monthly percentage change (the first difference for the shipping index). The fundamentals <i>x</i> enter with a one-month lag, since oil prices react to macroeconomic news with a delay.<span data-timing="paper"> The two supply variables <i>s</i>, U.S. oil inventories and OPEC crude production, enter with their same-month changes.</span><span data-timing="lagged" hidden> This includes U.S. oil inventories and OPEC crude production.</span> The residual <i class="hat">θ</i><sub><i>t</i></sub> is the oil sentiment index. Its volatility is the conditional standard deviation from a GARCH(1,1) model of the index (constant mean, normal errors, presample variance by exponential backcasting with λ = 0.7).</p>
-        <h3>Inputs</h3>
-        <div class="table-scroll" style="max-height:none">
-          <table class="var-table">
-            <thead><tr><th scope="col">Input</th><th scope="col">Measure</th><th scope="col">Source</th></tr></thead>
-            <tbody>
-              <tr><td>Oil price</td><td>Brent spot, US$ per barrel, monthly average</td><td class="src"><a href="https://fred.stlouisfed.org/series/MCOILBRENTEU">EIA via FRED (MCOILBRENTEU)</a></td></tr>
-              <tr data-shipping="igrea"><td>Shipping activity</td><td>Index of global real economic activity built from dry-bulk freight rates (Kilian, 2009)</td><td class="src"><a href="https://fred.stlouisfed.org/series/IGREA">FRED (IGREA)</a></td></tr>
-              <tr data-shipping="bdi_csv" hidden><td>Shipping activity</td><td>Baltic Dry Index, last value of the month</td><td class="src">Baltic Exchange</td></tr>
-              <tr><td>Oil inventories</td><td>U.S. commercial crude oil and petroleum products, end of month, excluding the SPR</td><td class="src"><a href="https://www.eia.gov/outlooks/steo/">EIA Short-Term Energy Outlook (PASC_US)</a></td></tr>
-              <tr><td>OPEC production</td><td>OPEC crude oil production, million barrels per day</td><td class="src"><a href="https://www.eia.gov/outlooks/steo/">EIA Short-Term Energy Outlook (COPR_OPEC)</a></td></tr>
-              <tr><td>Gold</td><td>Gold price, US$ per troy ounce, monthly average</td><td class="src"><a href="https://www.worldbank.org/en/research/commodity-markets">World Bank Pink Sheet</a></td></tr>
-              <tr><td>Equities</td><td>S&amp;P 500 index, last close of the month</td><td class="src">Yahoo Finance (^GSPC)</td></tr>
-              <tr><td>Interest rate</td><td>3-month Treasury bill, secondary market rate</td><td class="src"><a href="https://fred.stlouisfed.org/series/TB3MS">Federal Reserve via FRED (TB3MS)</a></td></tr>
-              <tr><td>U.S. dollar</td><td>ICE U.S. Dollar Index, last close of the month</td><td class="src">Yahoo Finance (DX-Y.NYB)</td></tr>
-              <tr><td>Industrial production</td><td>U.S. industrial production index, seasonally adjusted</td><td class="src"><a href="https://fred.stlouisfed.org/series/INDPRO">Federal Reserve G.17 via FRED (INDPRO)</a></td></tr>
-              <tr><td>Geopolitical risk</td><td>Geopolitical risk index (Caldara and Iacoviello, 2022)</td><td class="src"><a href="https://www.matteoiacoviello.com/gpr.htm">Caldara and Iacoviello</a></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <h3>Updates and revisions</h3>
-        <ul class="list">
-          <li>Both models are re-estimated on the full sample at every update, so earlier values can change slightly from one release to the next. Every release is archived as a vintage.</li>
-          <li>EIA publishes final OPEC production figures with a lag of several months. Until then the latest months use EIA's Short-Term Energy Outlook estimates; they are flagged as preliminary, shaded in the charts and revised as final data arrive. No forecast value is ever used.</li>
-          <li>Each update is published only if every source downloads correctly, the series has no gaps, the GARCH estimates are stationary and the new vintage stays close to the previous one and to the published series.</li>
-        </ul>
-        <h3>Current estimates</h3>
-        <p class="status" id="est-caption">OLS with heteroskedasticity-robust (HC1) standard errors.</p>
-        <div class="table-scroll" style="max-height:none"><table class="est-table" id="est-table"><thead><tr><th scope="col">Regressor</th><th scope="col">Coefficient</th><th scope="col">Robust s.e.</th></tr></thead><tbody></tbody></table></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt" id="replication" aria-labelledby="h-rep">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="h-rep">Replication</h2>
-        <p>The monthly series against the one published in the article.</p>
-      </div>
-      <div class="body prose">
-        <p>The update rebuilds the index from scratch from public sources.<span data-shipping="igrea"> Three inputs differ from the dataset used in the article: the Baltic Dry Index, which is proprietary, is replaced by Kilian's index of global real economic activity, itself built from dry-bulk shipping rates;</span><span data-shipping="bdi_csv" hidden> Two inputs differ from the dataset used in the article:</span> gold enters as a monthly average rather than a month-end price; and OPEC production follows EIA's current definition of OPEC membership over the whole sample. All other inputs are the same series in their latest vintages.</p>
-        <div class="stats" id="rep-stats">
-          <div class="stat"><p class="kpi-label">Correlation with the published series</p><p class="kpi-value" id="r-corr">–</p><p class="kpi-sub" id="r-span">&nbsp;</p></div>
-          <div class="stat"><p class="kpi-label">Same sign as the published series</p><p class="kpi-value" id="r-sign">–</p><p class="kpi-sub">share of months</p></div>
-          <div class="stat"><p class="kpi-label">Volatility correlation</p><p class="kpi-value" id="r-vcorr">–</p><p class="kpi-sub">GARCH(1,1) series</p></div>
-        </div>
-        <div class="chart-card">
-          <p class="chart-title">Published (2025) and current release</p>
-          <p class="chart-sub">Oil sentiment, percentage points, March 1998 to March 2023</p>
-          <ul class="legend" aria-hidden="true">
-            <li><span class="key"></span>Current release</li>
-            <li><span class="key context"></span>Published in the article</li>
-          </ul>
-          <div class="chart" id="chart-rep" tabindex="0" role="img" aria-label="Line chart comparing the current release with the published series"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="cite" aria-labelledby="h-cite">
+  <section class="section alt" id="cite" aria-labelledby="h-cite">
     <div class="wrap">
       <div class="section-head">
         <h2 id="h-cite">Citation</h2>
@@ -621,14 +509,6 @@ footer a{color:inherit}
     const c2 = drawChart($("#chart-vol"), rows, {height: 190, lines: [{key: "vol"}], inkWash: true, zeroBase: true, prelim: true, group: "main",
       tip: r => [[fmtSigned(r.v), "sentiment", ""], [fmt(r.vol), "volatility", "context"]]});
     charts.push(c1, c2);
-    // replication chart (fixed span)
-    const pub = new Map(DATA.published.map(r => [r[0], r[1]]));
-    const rrows = DATA.series.filter(r => pub.has(r[0])).map(r => ({m: r[0], cur: r[1], pub: pub.get(r[0])}));
-    if (rrows.length) {
-      const c3 = drawChart($("#chart-rep"), rrows, {height: 260, lines: [{key: "pub", cls: "context", label: "Published"}, {key: "cur", label: "Current"}], zeroLine: true, symmetric: true, endLabels: true, group: "rep",
-        tip: r => [[fmtSigned(r.cur), "current release", ""], [fmtSigned(r.pub), "published", "context"]]});
-      charts.push(c3);
-    }
     if (HOVER) setHover(null);
   }
 
@@ -666,28 +546,6 @@ footer a{color:inherit}
       [mLabel(r[0]), fmtSigned(r[1], 2), fmt(r[2], 2), r[3] ? "preliminary" : ""].forEach((s, k) => { const td = document.createElement(k ? "td" : "th"); if (!k) td.scope = "row"; td.textContent = s; tr.appendChild(td); });
       tb.appendChild(tr);
     });
-    // estimates
-    const names = {"Constant": "Constant", "L.d_OIL_PRICE": "Brent, lag", "L.d_SHIPPING": "Shipping activity, lag", "d_INVENTORIES": "U.S. inventories, same month", "L.d_INVENTORIES": "U.S. inventories, lag",
-      "d_OPEC_PRODUCTION": "OPEC production, same month", "L.d_OPEC_PRODUCTION": "OPEC production, lag", "L.d_GOLD": "Gold, lag", "L.d_SP500": "S&P 500, lag", "L.d_TBILL3M": "3-month T-bill, lag",
-      "L.d_USDX": "U.S. dollar index, lag", "L.d_INDPRO": "Industrial production, lag", "L.d_GPR": "Geopolitical risk, lag"};
-    const et = $("#est-table tbody"); et.textContent = "";
-    DATA.coefficients.forEach(c => {
-      const tr = document.createElement("tr");
-      [names[c.name] || c.name, fmt(c.coef, 3), fmt(c.se, 3)].forEach((s, k) => { const td = document.createElement("td"); td.textContent = s; tr.appendChild(td); });
-      et.appendChild(tr);
-    });
-    $("#est-caption").textContent = `OLS with heteroskedasticity-robust (HC1) standard errors, ${mLabel(meta.sample_start)} to ${mLabel(meta.latest_month)}, ${meta.nobs} months, R² = ${meta.r2.toFixed(3)}.`;
-    // replication stats
-    const pub = new Map(DATA.published.map(r => [r[0], r]));
-    const both = S.filter(r => pub.has(r[0]));
-    if (both.length > 2) {
-      const corr = (a, b) => { const n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n; let sab = 0, saa = 0, sbb = 0; for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) ** 2; sbb += (b[i] - mb) ** 2; } return sab / Math.sqrt(saa * sbb); };
-      const a = both.map(r => r[1]), b = both.map(r => pub.get(r[0])[1]);
-      $("#r-corr").textContent = corr(a, b).toFixed(3);
-      $("#r-span").textContent = `${mLabel(both[0][0])} to ${mLabel(both[both.length - 1][0])}, ${both.length} months`;
-      $("#r-sign").textContent = Math.round(100 * a.filter((v, i) => Math.sign(v) === Math.sign(b[i])).length / a.length) + "%";
-      $("#r-vcorr").textContent = corr(both.map(r => r[2]), both.map(r => pub.get(r[0])[2])).toFixed(3);
-    }
   }
 
   document.querySelector(".controls").addEventListener("click", e => {
@@ -709,10 +567,8 @@ footer a{color:inherit}
     .then(js => {
       DATA = js;
       if (Array.isArray(js.meta.events) && js.meta.events.length) EVENTS = js.meta.events;
-      document.querySelectorAll("[data-timing]").forEach(n => { n.hidden = n.dataset.timing !== js.meta.timing; });
-      document.querySelectorAll("[data-shipping]").forEach(n => { n.hidden = n.dataset.shipping !== js.meta.shipping; });
       fillKpis(); render();
-      ["#chart-sent", "#chart-vol", "#chart-rep"].forEach(s => keyNav($(s)));
+      ["#chart-sent", "#chart-vol"].forEach(s => keyNav($(s)));
     })
     .catch(() => {
       const box = document.createElement("p"); box.className = "error";

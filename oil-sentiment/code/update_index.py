@@ -360,20 +360,6 @@ def write_excel(path: Path, idx: pd.DataFrame, published: pd.DataFrame | None, m
             c.font = Font(bold=True, size=12 if i == 1 else 11)
     ab.column_dimensions["A"].width = 120
 
-    est = wb.create_sheet("Estimates")
-    est.append(["Regressor", "Coefficient", "Robust s.e. (HC1)"])
-    for c in range(1, 4):
-        est.cell(row=1, column=c).font = Font(bold=True)
-    for k, r in coefs.iterrows():
-        est.append([REGRESSOR_NAMES.get(k, k), round(float(r["coef"]), 4), round(float(r["se"]), 4)])
-    est.append([])
-    est.append(["Observations", meta["nobs"]])
-    est.append(["R-squared", round(meta["r2"], 4)])
-    est.append(["Sample", f"{meta['sample_start']} to {meta['latest_month']}"])
-    est.column_dimensions["A"].width = 34
-    est.column_dimensions["B"].width = 14
-    est.column_dimensions["C"].width = 18
-
     if published is not None:
         pb = wb.create_sheet("Published 2025")
         pb.append(["Month", "Oil sentiment (published)", "Oil sentiment volatility (published)"])
@@ -572,7 +558,6 @@ def main():
         "Every vintage is archived in data/vintages/.",
         "Months flagged 'preliminary' use EIA STEO estimates of OPEC production and/or inventories that EIA has not yet "
         "replaced with final data.",
-        "The series published with the 2025 article (1998m3-2023m3) is in the sheet 'Published 2025'.",
     ]
     if shipping == "igrea":
         notes.insert(0, "The published index used the Baltic Dry Index, which is proprietary (Baltic Exchange). The update uses "
@@ -600,17 +585,13 @@ def main():
                      "investors' sentiment on inflation dynamics and uncertainty. Energy Economics, 142, 108097."),
         "doi": "https://doi.org/10.1016/j.eneco.2024.108097",
     }
-    coef_list = [{"name": k, "coef": round(float(r["coef"]), 4), "se": round(float(r["se"]), 4)} for k, r in coefs.iterrows()]
     js = {
         "meta": meta,
-        "coefficients": coef_list,
         "series": [[str(m), round(float(r["oil_sentiment"]), 4), round(float(r["oil_sentiment_volatility"]), 4),
                     int(bool(r["preliminary"]))] for m, r in idx.iterrows()],
-        "published": ([[str(m), round(float(r["oil_sentiment"]), 4), round(float(r["oil_sentiment_volatility"]), 4)]
-                       for m, r in published.iterrows()] if published is not None else []),
     }
     (data_dir / "oil_sentiment_index.json").write_text(json.dumps(js, separators=(",", ":")))
-    write_excel(data_dir / "oil_sentiment_index.xlsx", idx, published, meta, coefs)
+    write_excel(data_dir / "oil_sentiment_index.xlsx", idx, None, meta, coefs)
     write_png(data_dir / "oil_sentiment_index.png", idx, meta)
     print(f"written: vintage {end}, {len(idx)} months, corr with published = {log.get('corr_with_published')}")
 
