@@ -13,9 +13,16 @@ The GitHub Actions workflow `.github/workflows/oil-sentiment-update.yml` runs it
 20th of every month (and again on the 28th, publishing only if a newer month became
 available) and commits the new release. A failed run opens an issue in the repository.
 
+The four FRED series (Brent, IGREA, 3-month T-bill, industrial production) are read from
+the official FRED API, which needs a free key (<https://fredaccount.stlouisfed.org/apikeys>).
+The workflow takes it from the repository secret `FRED_API_KEY`; locally, set the
+environment variable of the same name. FRED's website has refused automated CSV downloads
+since December 2026.
+
 Run locally:
 
     pip install -r requirements.txt
+    export FRED_API_KEY=...                        # your free FRED API key
     python update_index.py --site-dir ..           # writes ../data/
     python update_index.py --site-dir .. --dry-run # all steps and checks, writes nothing
 

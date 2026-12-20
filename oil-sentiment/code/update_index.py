@@ -17,8 +17,13 @@ the full sample (1998m3 to the latest month with complete data), runs validation
 and only then writes the output files. If any check fails the script exits with an error
 and nothing is written, so the website keeps the last good vintage.
 
+The four FRED series (Brent, IGREA, 3-month T-bill, industrial production) come from the
+official FRED API, which needs a free key in the environment variable FRED_API_KEY
+(https://fredaccount.stlouisfed.org/apikeys). FRED's website has refused automated CSV
+downloads since December 2026.
+
 usage:
-  python update_index.py --site-dir oil-sentiment [--config oil-sentiment/code/config.json]
+  FRED_API_KEY=... python update_index.py --site-dir oil-sentiment [--config oil-sentiment/code/config.json]
 """
 from __future__ import annotations
 
@@ -26,6 +31,7 @@ import argparse
 import datetime as dt
 import io
 import json
+import os
 import re
 import sys
 import time
@@ -48,6 +54,29 @@ START = pd.Period("1998-03", "M")   # first month of the published index
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = UA
 
+FRED_API = "https://api.stlouisfed.org/fred/series/observations"
+FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
+
+
+def fred_key() -> str:
+    return os.environ.get("FRED_API_KEY", "").strip()
+
+
+def redact(text: str) -> str:
+    """Keep the FRED API key out of error messages and logs."""
+    key = fred_key()
+    return text.replace(key, "***") if key else text
+
+
+def error_detail(r: requests.Response) -> str:
+    """Reason given in a JSON error body (the FRED API explains a bad or missing key this way)."""
+    try:
+        body = r.json()
+    except ValueError:
+        return ""
+    msg = body.get("error_message", "") if isinstance(body, dict) else ""
+    return f" ({msg})" if msg else ""
+
 
 def get(url: str, *, tries: int = 4, timeout: int = 120, **kw) -> requests.Response:
     last = None
@@ -56,17 +85,28 @@ def get(url: str, *, tries: int = 4, timeout: int = 120, **kw) -> requests.Respo
             r = SESSION.get(url, timeout=timeout, **kw)
             if r.status_code == 200 and r.content:
                 return r
-            last = RuntimeError(f"HTTP {r.status_code} for {url}")
+            last = RuntimeError(f"HTTP {r.status_code} for {url}{error_detail(r)}")
         except requests.RequestException as e:  # network hiccup
             last = e
         time.sleep(3 * (k + 1))
-    raise RuntimeError(f"download failed: {url}: {last}")
+    raise RuntimeError(redact(f"download failed: {url}: {last}"))
 
 
 def fred(series_id: str) -> pd.Series:
-    """Monthly FRED series via the public fredgraph CSV endpoint (no API key)."""
-    r = get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}")
-    d = pd.read_csv(io.StringIO(r.text))
+    """Monthly FRED series: from the official FRED API when FRED_API_KEY is set, otherwise
+    from the fredgraph CSV endpoint (which has refused automated downloads since December 2026)."""
+    key = fred_key()
+    if key:
+        r = get(FRED_API, params={"series_id": series_id, "api_key": key, "file_type": "json"})
+        obs = r.json().get("observations") or []
+        if not obs:
+            raise RuntimeError(f"FRED API returned no observations for {series_id}")
+        d = pd.DataFrame(obs)[["date", "value"]]
+    else:
+        print(f"warning: FRED_API_KEY is not set; trying the fredgraph CSV endpoint for {series_id}",
+              file=sys.stderr)
+        r = get(FRED_CSV.format(series_id))
+        d = pd.read_csv(io.StringIO(r.text))
     d.columns = ["date", series_id]
     d["date"] = pd.PeriodIndex(pd.to_datetime(d["date"]), freq="M")
     s = pd.to_numeric(d.set_index("date")[series_id], errors="coerce").dropna()

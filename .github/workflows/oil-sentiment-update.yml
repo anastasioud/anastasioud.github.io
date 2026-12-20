@@ -35,6 +35,9 @@ jobs:
         run: pip install -r oil-sentiment/code/requirements.txt
 
       - name: Download data, re-estimate, validate and write the release
+        env:
+          # Free FRED API key, stored as a repository secret (Settings > Secrets and variables > Actions).
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           EXTRA=""
           if [ "${{ github.event.schedule }}" = "41 5 28 * *" ]; then EXTRA="--only-if-new-month"; fi
